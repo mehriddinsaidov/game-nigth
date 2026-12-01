@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const line=b=>LINES.find(l=>b[l[0]]!=='.'&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]]);
 function mm(b,p,a=-9,z=9){ // score from p's view
@@ -33,7 +34,7 @@ window.GAME={
   },
   render(c){
     const l=line(c.s.b)||[];
-    c.el.innerHTML=`<div class="ttt">${[...c.s.b].map((v,i)=>`<button data-i="${i}" class="${c.my&&v==='.'?'can':''} ${l.includes(i)?'win':''} ${i===c.s.last?'new':''}" aria-label="Square ${i+1}${v==='X'?': X':v==='O'?': O':''}">${v==='X'?X:v==='O'?O:''}</button>`).join('')}</div>`;
+    c.el.innerHTML=`<div class="ttt">${[...c.s.b].map((v,i)=>`<button data-i="${i}" class="${c.my&&v==='.'?'can':''} ${l.includes(i)?'win':''} ${i===c.s.last?'new':''}" aria-label="${T('Square {n}',{n:i+1})}${v==='X'?': X':v==='O'?': O':''}">${v==='X'?X:v==='O'?O:''}</button>`).join('')}</div>`;
     c.el.firstChild.onclick=e=>{const b=e.target.closest('[data-i]');if(b&&c.my)c.send(+b.dataset.i)};
     c.ctl.innerHTML='';
   }

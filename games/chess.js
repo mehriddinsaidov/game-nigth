@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]],KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 const BD=[[-1,-1],[-1,1],[1,-1],[1,1]],RD=[[-1,0],[1,0],[0,-1],[0,1]];
 const side=ch=>ch==='.'?-1:ch<'a'?0:1;
@@ -103,7 +104,7 @@ const st=document.createElement('style');st.textContent=`
 .cb button.dest.cap::after{width:86%;height:86%;background:none;border:5px solid rgba(30,10,40,.4)}
 .cb .w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 2px 2px rgba(0,0,0,.6)}
 .cb .bk{color:#1a1024;text-shadow:0 0 2px rgba(255,255,255,.5)}
-.cb .crd{position:absolute;font:700 10px/1 Nunito,sans-serif;opacity:.7;color:#2a1537}
+.cb .crd{position:absolute;font:700 10px/1 var(--fb,Nunito,sans-serif);opacity:.7;color:#2a1537}
 .cb .crd.f{right:3px;bottom:2px}.cb .crd.rk{left:3px;top:2px}`;
 document.head.appendChild(st);
 let sel=-1,selKey='';
@@ -144,11 +145,11 @@ window.GAME={
     for(let x=0;x<64;x++){const i=flip?63-x:x,ch=s.b[i],r=i>>3,cc=i&7;
       const g=ch==='.'?'':`<span class="${ch<'a'?'w':'bk'}">${GL[ch.toLowerCase()]||''}︎</span>`;
       const crd=((flip?r===0:r===7)?`<span class="crd f">${'abcdefgh'[cc]}</span>`:'')+((flip?cc===7:cc===0)?`<span class="crd rk">${8-r}</span>`:'');
-      h+=`<button data-i="${i}" class="${(r+cc)%2?'d':''} ${s.last.includes(i)?'lm':''} ${sel===i?'sel':''} ${dests.has(i)?'dest':''} ${dests.has(i)&&ch!=='.'?'cap':''} ${i===chk?'chk':''}" aria-label="${sqn(i)}${ch==='.'?'':` ${ch<'a'?'white':'black'} ${PN[ch.toLowerCase()]||''}`}">${g}${crd}</button>`}
+      h+=`<button data-i="${i}" class="${(r+cc)%2?'d':''} ${s.last.includes(i)?'lm':''} ${sel===i?'sel':''} ${dests.has(i)?'dest':''} ${dests.has(i)&&ch!=='.'?'cap':''} ${i===chk?'chk':''}" aria-label="${sqn(i)}${ch==='.'?'':` ${T(PN[ch.toLowerCase()]||'')} (${T(ch<'a'?'white':'black')})`}">${g}${crd}</button>`}
     c.el.innerHTML=`<div class="cb">${h}</div>`;
     c.el.firstChild.onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||!c.my)return;const i=+b.dataset.i;
       if(dests.has(i)){const f=sel;sel=-1;let p;
-        if(ms.some(m=>m.f===f&&m.t===i&&m.p)){p=await c.ask('Promote pawn to…','',[{label:'Queen',val:'q',hot:1},{label:'Rook',val:'r'},{label:'Bishop',val:'b'},{label:'Knight',val:'n'}]);if(!p)return GAME.render(c)}
+        if(ms.some(m=>m.f===f&&m.t===i&&m.p)){p=await c.ask(T('Promote pawn to…'),'',[{label:T('Queen'),val:'q',hot:1},{label:T('Rook'),val:'r'},{label:T('Bishop'),val:'b'},{label:T('Knight'),val:'n'}]);if(!p)return GAME.render(c)}
         c.send({f,t:i,p});return}
       sel=from.has(i)&&sel!==i?i:-1;GAME.render(c)};
     c.ctl.innerHTML=`<div class="chips">${[0,1].map(i=>`<span class="chip ${c.acts.includes(i)?'on':''}"><span class="dot" style="background:${i?'#1a1024':'#fff'};border:1px solid #888"></span>${c.esc(c.names[i])}</span>`).join('')}</div>`;

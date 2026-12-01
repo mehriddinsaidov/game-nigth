@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <title>Game Night</title>
+  <rect width="40" height="40" rx="9" fill="#2a1537"/>
+  <g transform="rotate(-14 15 17)">
+    <rect x="6.5" y="5" width="16" height="23" rx="3" fill="#e63946" stroke="#fff" stroke-width="2"/>
+    <ellipse cx="14.5" cy="16.5" rx="4.2" ry="7" fill="#fff" transform="rotate(28 14.5 16.5)"/>
+  </g>
+  <g transform="rotate(12 27 27)">
+    <rect x="19" y="19" width="16" height="16" rx="3.8" fill="#f2b705" stroke="#2a1537" stroke-width="1.6"/>
+    <circle cx="23.3" cy="23.3" r="1.7" fill="#2a1537"/>
+    <circle cx="27" cy="27" r="1.7" fill="#2a1537"/>
+    <circle cx="30.7" cy="30.7" r="1.7" fill="#2a1537"/>
+  </g>
+</svg>

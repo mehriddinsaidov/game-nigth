@@ -22,6 +22,14 @@ play against the computer, or create an online game and send the 4-letter code t
 - `net.js`: online rooms over public MQTT relays (EMQX, HiveMQ, Mosquitto)
 - `games/*.js`: one file per game (`init`, `actors`, `apply`, `result`, `bot`, `status`, `render`)
 - `colorclash.html`: Color Clash, a self-contained page
+- `i18n.js`: English and Russian. The EN/RU switch in each page header saves the choice; the first visit follows the browser language.
+
+## Languages
+
+All text is written in English and goes through `T()` from `i18n.js`. The Russian strings live in the `RU` table there.
+Game messages stay in English inside the game state and are translated when shown, so in an online game each player
+sees their own language. Messages built from parts (like `@1 took 3 cards.`) are translated by the patterns in `PAT`.
+When you add or change any player-facing text, add the Russian for it in `i18n.js`.
 
 ## Run locally
 

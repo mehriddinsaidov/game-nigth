@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 /* Russian draughts: 8x8, men capture backwards too, flying kings, captures are mandatory and chain. */
 const DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]];
 const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
@@ -68,7 +69,7 @@ const st=document.createElement('style');st.textContent=`
 .ck button.lm{box-shadow:inset 0 0 0 100px rgba(242,183,5,.28)}
 .ck button.sel{box-shadow:inset 0 0 0 4px #fff}
 .ck button.dest::after{content:"";width:30%;height:30%;border-radius:50%;background:rgba(255,255,255,.55)}
-.ck .pc{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;font:400 clamp(14px,4vw,26px)/1 "Lilita One",sans-serif}
+.ck .pc{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;font:400 clamp(14px,4vw,26px)/1 var(--fb,Nunito,sans-serif)}
 .ck .pw{background:radial-gradient(circle at 35% 30%,#fff,#e9e2d4 55%,#b8ad97);box-shadow:0 3px 0 #8f846d;color:#8a5a33}
 .ck .pb{background:radial-gradient(circle at 35% 30%,#5b5b5b,#262626 55%,#0d0d0d);box-shadow:0 3px 0 #000;color:#f2b705}
 .ck .mv .pc{outline:3px solid var(--y);outline-offset:2px}
@@ -107,7 +108,7 @@ window.GAME={
     let h='';
     for(let k=0;k<64;k++){const i=flip?63-k:k,ch=s.b[i],r=i>>3,cc=i&7,dark=(r+cc)%2===1;
       const pc=ch==='.'?'':`<span class="pc ${own(ch,0)?'pw':'pb'}">${isK(ch)?'♛':''}</span>`;
-      h+=`<button data-i="${i}" class="${dark?'d':''} ${s.last.includes(i)?'lm':''} ${sel===i?'sel':''} ${dests.has(i)?'dest':''} ${from.has(i)?'mv':''}" aria-label="${'abcdefgh'[cc]}${8-r}${ch==='.'?'':own(ch,0)?' white':' black'}${isK(ch)?' king':''}">${pc}</button>`}
+      h+=`<button data-i="${i}" class="${dark?'d':''} ${s.last.includes(i)?'lm':''} ${sel===i?'sel':''} ${dests.has(i)?'dest':''} ${from.has(i)?'mv':''}" aria-label="${'abcdefgh'[cc]}${8-r}${ch==='.'?'':' '+T(own(ch,0)?'white':'black')}${isK(ch)?' '+T('king§draughts'):''}">${pc}</button>`}
     c.el.innerHTML=`<div class="ck">${h}</div>`;
     c.el.firstChild.onclick=e=>{const b=e.target.closest('[data-i]');if(!b||!c.my)return;const i=+b.dataset.i;
       if(dests.has(i)){const m=ms.filter(x=>x.path[0]===sel&&x.path[x.path.length-1]===i).sort((a,b)=>b.capt.length-a.capt.length)[0];sel=-1;c.send({path:m.path});return}

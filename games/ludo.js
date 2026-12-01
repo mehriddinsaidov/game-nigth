@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 /* Ludo on a 15x15 board. Token position r: -1 base, 0..50 main track (relative to own start), 51..55 home column, 56 finished. */
 const PATH=[];{const add=(r,c)=>PATH.push([r,c]);
   for(let c=1;c<=5;c++)add(6,c);for(let r=5;r>=0;r--)add(r,6);add(0,7);add(0,8);for(let r=1;r<=5;r++)add(r,8);
@@ -85,12 +86,12 @@ window.GAME={
     for(let p=0;p<s.n;p++)for(let i=0;i<4;i++){const [y,x]=cell(s,p,i);const k=y.toFixed(1)+','+x.toFixed(1);spots[k]=(spots[k]||0)+1;
       const off=s.pos[p][i]>=0?(spots[k]-1)*.18:0;const cl=COL[s.col[p]&3]||'#888';const mine=p===s.t&&can.has(i);
       g+=`<g class="tk ${mine?'can':''}" data-i="${i}" data-p="${p}"><circle cx="${x+off}" cy="${y+off}" r=".42" fill="#00000055" transform="translate(.05 .08)"/><circle class="o" cx="${x+off}" cy="${y+off}" r=".4" fill="${cl}" stroke="#1a1024" stroke-width=".07"/><circle cx="${x+off}" cy="${y+off}" r=".18" fill="#fff" opacity=".6"/></g>`}
-    c.el.innerHTML=`<div class="ld"><svg viewBox="0 0 15 15" role="img" aria-label="Ludo board">${g}</svg></div>`;
+    c.el.innerHTML=`<div class="ld"><svg viewBox="0 0 15 15" role="img" aria-label="${T('Ludo board')}">${g}</svg></div>`;
     c.el.querySelector('svg').onclick=e=>{const t=e.target.closest('.tk.can');if(t&&c.my)c.send({t:'move',i:+t.dataset.i})};
     const d=s.die,rk=c.gid+':'+s.rolls;const anim=s.die&&rk!==lastRoll;lastRoll=rk;
     const face=d||((s.msg.match(/rolled (\d)/)||[])[1]|0);
     c.ctl.innerHTML=`<div class="ldbar"><div class="chips">${[...Array(s.n).keys()].map(p=>`<span class="chip ${c.acts.includes(p)?'on':''}"><span class="dot" style="background:${COL[s.col[p]]}"></span>${c.esc(c.names[p])} · ${s.pos[p].filter(x=>x===56).length}/4</span>`).join('')}</div>
-      <button class="die ${anim?'roll':''} ${c.my&&!d?'can':''}" id="ldDie" aria-label="${c.my&&!d?'Roll the die':'Die showing '+(face||'nothing')}">${[...Array(9).keys()].map(k=>`<i class="${(PIPS[face]||[]).includes(k)?'v':''}"></i>`).join('')}</button></div>`;
+      <button class="die ${anim?'roll':''} ${c.my&&!d?'can':''}" id="ldDie" aria-label="${c.my&&!d?T('Roll the die'):face?T('Die showing {n}',{n:face}):T('Die')}">${[...Array(9).keys()].map(k=>`<i class="${(PIPS[face]||[]).includes(k)?'v':''}"></i>`).join('')}</button></div>`;
     document.getElementById('ldDie').onclick=()=>{if(c.my&&!s.die)c.send({t:'roll'})};
   }
 };

@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 /* Battleship, classic fleet: 1x4, 2x3, 3x2, 4x1 on a 10x10 grid; ships may not touch, even at corners.
    shots[p] is the board of shots fired AT player p: '.' unknown, 'o' miss, 'x' hit, 'X' sunk. */
 const SIZES=[4,3,3,2,2,2,1,1,1,1];
@@ -21,7 +22,7 @@ const st=document.createElement('style');st.textContent=`
 .bs h3{text-align:center;margin-bottom:6px;font-size:20px}
 .bsg{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;aspect-ratio:1;width:100%;max-width:400px;margin:0 auto}
 .bsg span{display:grid;place-items:center;font-size:11px;color:var(--mute)}
-.bsg button{border:0;padding:0;border-radius:4px;background:#1d3e6e;position:relative;display:grid;place-items:center;font:800 clamp(10px,2.6vw,16px)/1 Nunito,sans-serif}
+.bsg button{border:0;padding:0;border-radius:4px;background:#1d3e6e;position:relative;display:grid;place-items:center;font:800 clamp(10px,2.6vw,16px)/1 var(--fb,Nunito,sans-serif)}
 .bsg button.sh{background:#8c97a8}
 .bsg button.o::after{content:"";width:24%;height:24%;border-radius:50%;background:#9fc3ff}
 .bsg button.x{background:#e63946}.bsg button.x::after{content:"✕";color:#fff}
@@ -82,13 +83,13 @@ window.GAME={
     const grid=(p,own,aim)=>{let h=head;const sh=s.shots[p];
       for(let r=0;r<10;r++){h+=`<span>${r+1}</span>`;for(let cc=0;cc<10;cc++){const i=r*10+cc,ch=sh[i];const ship=own&&s.fl[p].some(x=>x.includes(i));
         const cls=(ch==='x'?'x':ch==='X'?'X':ch==='o'?'o':ship?'sh':'')+(aim&&ch==='.'?' can':'')+(s.last[p]===i?' lst':'');
-        h+=`<button data-i="${i}" class="${cls}" aria-label="${'ABCDEFGHIJ'[cc]}${r+1}${ch==='x'||ch==='X'?' hit':ch==='o'?' miss':ship?' your ship':''}"></button>`}}
+        h+=`<button data-i="${i}" class="${cls}" aria-label="${'ABCDEFGHIJ'[cc]}${r+1}${ch==='x'||ch==='X'?' '+T('hit'):ch==='o'?' '+T('miss'):ship?' '+T('your ship'):''}"></button>`}}
       return h};
     const left=p=>s.fl[p].filter(x=>!sunk(x,s.shots[p])).length;
     const aim=c.my&&s.ph==='play';
-    c.el.innerHTML=`<div class="bs"><div><h3>Your fleet · ${left(me)} left</h3><div class="bsg">${grid(me,true,false)}</div></div><div class="${s.ph==='setup'?'wait':''}"><h3>Enemy waters · ${left(o)} left</h3><div class="bsg ${aim?'aim':''}" id="bsE">${grid(o,!!c.over,aim)}</div></div></div>`;
+    c.el.innerHTML=`<div class="bs"><div><h3>${T('Your fleet · {n} left',{n:left(me)})}</h3><div class="bsg">${grid(me,true,false)}</div></div><div class="${s.ph==='setup'?'wait':''}"><h3>${T('Enemy waters · {n} left',{n:left(o)})}</h3><div class="bsg ${aim?'aim':''}" id="bsE">${grid(o,!!c.over,aim)}</div></div></div>`;
     document.getElementById('bsE').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&aim&&b.classList.contains('can'))c.send({t:'fire',i:+b.dataset.i})};
-    c.ctl.innerHTML=s.ph==='setup'&&c.my?'<button class="btn" id="bsSh">Shuffle fleet</button><button class="btn hot" id="bsRd">Ready</button>':'';
+    c.ctl.innerHTML=s.ph==='setup'&&c.my?`<button class="btn" id="bsSh">${T('Shuffle fleet')}</button><button class="btn hot" id="bsRd">${T('Ready')}</button>`:'';
     const a=document.getElementById('bsSh');if(a){a.onclick=()=>c.send({t:'shuffle'});document.getElementById('bsRd').onclick=()=>c.send({t:'ready'})}
   }
 };

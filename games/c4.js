@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 const W=7,H=6;
 function drop(b,c){for(let r=H-1;r>=0;r--)if(b[r*W+c]==='.')return r*W+c;return -1}
 function winAt(b,i){const ch=b[i];if(ch==='.')return null;const r=i/W|0,c=i%W;
@@ -45,7 +46,7 @@ window.GAME={
   },
   render(c){
     const w=(c.s.last>=0&&winAt(c.s.b,c.s.last))||[];
-    c.el.innerHTML=`<div class="c4 ${c.my?'can':''}">${[...c.s.b].map((v,i)=>`<button data-c="${i%W}" class="${v==='R'?'R':v==='Y'?'Y':''} ${i===c.s.last?'new':''} ${w.includes(i)?'win':''}" aria-label="Column ${i%W+1}"></button>`).join('')}</div>`;
+    c.el.innerHTML=`<div class="c4 ${c.my?'can':''}">${[...c.s.b].map((v,i)=>`<button data-c="${i%W}" class="${v==='R'?'R':v==='Y'?'Y':''} ${i===c.s.last?'new':''} ${w.includes(i)?'win':''}" aria-label="${T('Column {n}',{n:i%W+1})}"></button>`).join('')}</div>`;
     c.el.firstChild.onclick=e=>{const b=e.target.closest('[data-c]');if(b&&c.my)c.send(+b.dataset.c)};
     c.ctl.innerHTML=`<div class="chips">${[0,1].map(i=>`<span class="chip ${c.acts.includes(i)?'on':''}"><span class="dot" style="background:${i?'#f2b705':'#e63946'}"></span>${c.esc(c.names[i])}</span>`).join('')}</div>`;
   }

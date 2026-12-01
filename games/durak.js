@@ -1,4 +1,5 @@
 (()=>{
+const T=(s,v)=>window.T?window.T(s,v):s;
 /* Podkidnoy Durak with a 36-card deck. Cards are two characters: rank (6789TJQKA) + suit (s h d c). */
 const RK='6789TJQKA',SU='shdc',SYM={s:'♠',h:'♥',d:'♦',c:'♣'},RN={T:'10',J:'J',Q:'Q',K:'K',A:'A'};
 const rk=c=>RK.indexOf(c[0]),su=c=>c[1],okCard=c=>typeof c==='string'&&c.length===2&&RK.includes(c[0])&&SU.includes(c[1]);
@@ -48,7 +49,7 @@ const st=document.createElement('style');st.textContent=`
 .dk .pair{position:relative;width:74px;height:112px}
 .dk .pair .dc{position:absolute;left:18px;top:22px;transform:rotate(8deg)}
 .dk .pair .un{box-shadow:0 0 0 3px var(--y),0 4px 10px rgba(0,0,0,.4)}
-.pc{width:62px;height:88px;border-radius:9px;background:#fffdf7;border:1px solid #ccc;box-shadow:0 4px 10px rgba(0,0,0,.4);display:grid;grid-template-rows:auto 1fr;padding:4px 6px;color:#1b1b1b;font:800 17px/1 Nunito,sans-serif;text-align:left}
+.pc{width:62px;height:88px;border-radius:9px;background:#fffdf7;border:1px solid #ccc;box-shadow:0 4px 10px rgba(0,0,0,.4);display:grid;grid-template-rows:auto 1fr;padding:4px 6px;color:#1b1b1b;font:800 17px/1 var(--fb,Nunito,sans-serif);text-align:left}
 .pc.red{color:#d0202e}
 .pc .s{font-size:30px;text-align:center;align-self:center}
 .pc.tr{background:linear-gradient(#fffdf7,#fff1c4)}
@@ -111,19 +112,19 @@ window.GAME={
   render(c){
     const s=c.s,tr=s.tr,me=c.me,n=s.n;
     const order=[];for(let k=1;k<=n;k++){const j=((me<0?k-1:me+k)%n);if(j!==me)order.push(j)}
-    const role=i=>s.out[i]?'<span class="role">Safe</span>':i===s.def?'<span class="role d">Defending</span>':i===s.att?'<span class="role a">Attacking</span>':'';
-    const ops=order.map(i=>`<div class="op ${c.acts.includes(i)?'on':''} ${s.out[i]?'out':''}"><b>${c.esc(c.names[i])}</b><small>${s.hands[i].length} cards</small><br>${role(i)}</div>`).join('');
-    const deck=`<div class="deck">${s.deck.length?cardH(s.tc,tr,'tc'):''}${s.deck.length>1?'<span class="pc back bk"></span>':''}<span class="n">${s.deck.length?`Deck ${s.deck.length}`:'Deck empty'}</span></div>`;
-    const tbl=s.table.length?s.table.map(x=>`<div class="pair">${cardH(x.a,tr,x.d?'':'un')}${x.d?`<span class="dc">${cardH(x.d,tr)}</span>`:''}</div>`).join(''):`<span class="tinfo">${s.ph==='atk'?'Table is empty':''}</span>`;
+    const role=i=>s.out[i]?`<span class="role">${T('Safe')}</span>`:i===s.def?`<span class="role d">${T('Defending')}</span>`:i===s.att?`<span class="role a">${T('Attacking')}</span>`:'';
+    const ops=order.map(i=>`<div class="op ${c.acts.includes(i)?'on':''} ${s.out[i]?'out':''}"><b>${c.esc(c.names[i])}</b><small>${T(s.hands[i].length+' cards')}</small><br>${role(i)}</div>`).join('');
+    const deck=`<div class="deck">${s.deck.length?cardH(s.tc,tr,'tc'):''}${s.deck.length>1?'<span class="pc back bk"></span>':''}<span class="n">${s.deck.length?T('Deck {n}',{n:s.deck.length}):T('Deck empty')}</span></div>`;
+    const tbl=s.table.length?s.table.map(x=>`<div class="pair">${cardH(x.a,tr,x.d?'':'un')}${x.d?`<span class="dc">${cardH(x.d,tr)}</span>`:''}</div>`).join(''):`<span class="tinfo">${s.ph==='atk'?T('Table is empty'):''}</span>`;
     const h=me>=0?sortHand(s.hands[me],tr):[];
     const u=s.table.find(x=>!x.d);
     const ok=x=>c.my&&(s.ph==='def'?u&&beats(x,u.a,tr):canThrow(s,x));
     const hand=h.map(x=>`<button data-c="${okCard(x)?x:''}" class="${c.my?(ok(x)?'ok':'no'):''}" aria-label="${rn(x)}">${cardH(x,tr)}</button>`).join('');
-    c.el.innerHTML=`<div class="dk"><div class="opps">${ops}</div><p class="tinfo">Trump: <b style="color:${'hd'.includes(tr)?'#ff6b78':'#fff'}">${SYM[tr]}</b> · discarded ${s.disc}</p><div class="mid">${deck}<div class="tbl">${tbl}</div></div>${me>=0?`<div class="op ${c.my?'on':''}" style="min-width:0">${role(me)||'<b>Your hand</b>'}</div>`:''}<div class="hand">${hand}</div></div>`;
+    c.el.innerHTML=`<div class="dk"><div class="opps">${ops}</div><p class="tinfo">${T('Trump:')} <b style="color:${'hd'.includes(tr)?'#ff6b78':'#fff'}">${SYM[tr]}</b> · ${T('discarded {n}',{n:s.disc})}</p><div class="mid">${deck}<div class="tbl">${tbl}</div></div>${me>=0?`<div class="op ${c.my?'on':''}" style="min-width:0">${role(me)||`<b>${T('Your hand')}</b>`}</div>`:''}<div class="hand">${hand}</div></div>`;
     c.el.querySelector('.hand').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||!c.my||!b.classList.contains('ok'))return;c.send({t:s.ph==='def'?'beat':'play',c:b.dataset.c})};
     const btn=[];
-    if(c.my&&s.ph==='def')btn.push('<button class="btn" id="dkTake">Take the cards</button>');
-    if(c.my&&s.ph==='atk'&&s.table.length)btn.push(`<button class="btn hot" id="dkDone">${me===s.att?'Done':'Pass'}</button>`);
+    if(c.my&&s.ph==='def')btn.push(`<button class="btn" id="dkTake">${T('Take the cards')}</button>`);
+    if(c.my&&s.ph==='atk'&&s.table.length)btn.push(`<button class="btn hot" id="dkDone">${T(me===s.att?'Done':'Pass')}</button>`);
     c.ctl.innerHTML=btn.join('');
     const t=document.getElementById('dkTake');if(t)t.onclick=()=>c.send({t:'take'});
     const d=document.getElementById('dkDone');if(d)d.onclick=()=>c.send({t:'pass'});
