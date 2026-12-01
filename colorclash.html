@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="/i18n.js"></script>
+<script src="/nav.js"></script>
 <link rel="stylesheet" href="/shell.css">
 <style>
 /* Color Clash: table, cards and start screen on top of the shared table theme (shell.css) */
 :root{--cw:clamp(56px,14vw,86px);--fc:"Playfair Display",Georgia,serif;--p:#e0359a;--t:#0fa3a3;--o:#f07a1a;--u:#7b3fd0}
-h1 span:nth-child(2){font-style:italic}
 .opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
 .opp{background:rgba(0,0,0,.2);border:2px solid transparent;border-radius:14px;padding:10px;text-align:center;transition:border-color .25s}
 .opp.on{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,169,59,.2)}
@@ -80,8 +80,11 @@ h1 span:nth-child(2){font-style:italic}
 #pick .picks button.pl{background:linear-gradient(#fffaf0,var(--cream2));color:var(--paper-ink);height:56px;border:2px solid var(--wood);box-shadow:0 3px 0 var(--wood2)}
 #pick .picks button.pl.hot{background:linear-gradient(var(--gold2),var(--gold));border-color:var(--gold3);box-shadow:0 3px 0 var(--gold3)}
 #codeIn{width:130px;text-transform:uppercase;letter-spacing:4px}
+.opts .seg{margin-bottom:2px}
 .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:linear-gradient(var(--gold2),var(--gold));color:var(--paper-ink);font:italic 700 16px var(--fd);box-shadow:0 3px 0 var(--gold3)}
-.start{display:grid;gap:20px}
+.start{display:grid;gap:14px}
+.how.two{grid-template-columns:repeat(2,1fr)}
+@media(max-width:700px){.how.two{grid-template-columns:1fr}}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
 .vt{display:flex;gap:16px;align-items:center;text-align:left;padding:16px;border:0;border-radius:14px;color:var(--paper-ink);background:linear-gradient(var(--cream),var(--cream2));min-height:124px;
   box-shadow:inset 0 0 0 5px var(--cream),inset 0 0 0 6px rgba(156,116,32,.5),0 10px 22px rgba(0,0,0,.35);transition:transform .18s,box-shadow .18s}
@@ -99,49 +102,50 @@ body.dark .opp,body.dark .me{background:rgba(0,0,0,.3)}
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="row"><a class="btn" href="/" data-t>← All games</a><h1><span>Color</span> <span>Clash</span></h1></div>
-  <div class="row"><span class="chip" id="vrChip" hidden></span><button class="btn" id="menuBtn" hidden data-t>Menu</button><button class="btn" id="newBtn" hidden data-t>New game</button><span id="langSw"></span></div>
-  <span class="tally" id="tally"></span>
-</header>
 <section class="start" id="start">
-  <div id="step1" style="display:grid;gap:14px">
-    <h2 data-t>Choose a game</h2>
+  <div id="step1" class="setup">
+    <h2 class="q" data-t>Choose a game</h2>
     <div class="vgrid" id="vgrid"></div>
     <div class="panel">
       <h3 data-t>Got a code from a friend?</h3>
       <p class="mute" id="joinWhy"></p>
-      <div class="row"><label><span data-t>Your name</span> <input id="jName" maxlength="16" autocomplete="nickname" placeholder="e.g. Ali" data-t-ph></label><label><span data-t>Code</span> <input id="codeIn" placeholder="CODE" maxlength="4" data-t-ph></label></div>
-      <div class="row"><button class="btn hot" id="joinBtn" data-t>Join game</button></div>
+      <div class="row"><label><span data-t>Code</span> <input id="codeIn" placeholder="CODE" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" data-t-ph></label><label><span data-t>Your name</span> <input id="jName" maxlength="16" autocomplete="nickname" placeholder="e.g. Ali" data-t-ph></label></div>
+      <div class="row"><button type="button" class="btn hot" id="joinBtn" data-t>Join game</button></div>
     </div>
   </div>
-  <div id="step2" style="display:grid;gap:14px" hidden>
-    <div class="row"><button class="btn" id="backBtn" data-t>← Back</button></div>
-    <h2 data-t>Who are you playing with?</h2>
+  <div id="step2" class="setup" hidden>
+    <h2 class="q" id="howQ" data-t>How do you want to play?</h2>
     <p class="mute" id="s2var"></p>
-    <div class="who">
-      <div class="panel">
-        <h3 data-t>Computer</h3>
-        <p class="mute" data-t>Play right now against computer players.</p>
-        <div class="seg" id="botsSeg"><button class="btn" data-n="1" data-t>1 opponent</button><button class="btn" data-n="2" data-t>2 opponents</button><button class="btn" data-n="3" data-t>3 opponents</button></div>
-        <div class="row"><button class="btn hot" id="soloBtn" data-t>Start game</button></div>
+    <div class="how two" role="radiogroup" aria-labelledby="howQ">
+      <button type="button" class="hc" role="radio" data-how="cpu"><i aria-hidden="true">♠</i><span><b data-t>Vs computer</b><small data-t>Play right now</small></span></button>
+      <button type="button" class="hc" role="radio" data-how="host"><i aria-hidden="true">♥</i><span><b data-t>Invite a friend</b><small data-t>Create an online game</small></span></button>
+    </div>
+    <div class="panel opts">
+      <div data-for="cpu">
+        <p class="optl" data-t>Opponents</p>
+        <div class="seg" id="botsSeg"><button type="button" class="btn" data-n="1" data-t>1 opponent</button><button type="button" class="btn" data-n="2" data-t>2 opponents</button><button type="button" class="btn" data-n="3" data-t>3 opponents</button></div>
+        <p class="rec" id="record"></p>
       </div>
-      <div class="panel">
-        <h3 data-t>Friends online</h3>
+      <div data-for="host">
         <p class="mute" data-t>Create a game and send the 4-letter code to up to 3 friends.</p>
-        <p class="mute" id="onlineWhy"></p>
         <label><span data-t>Your name</span> <input id="nick" maxlength="16" autocomplete="nickname" placeholder="e.g. Ali" data-t-ph></label>
-        <div class="row"><button class="btn hot" id="createBtn" data-t>Create game</button></div>
+        <p class="mute" id="onlineWhy"></p>
       </div>
     </div>
+    <p class="rlink"><a href="#" id="rulesLink"></a></p>
+    <div class="cta"><button type="button" class="btn hot" id="goBtn"></button></div>
   </div>
   <p class="note" id="onNote" aria-live="polite"></p>
 </section>
-<section class="panel" id="online" hidden>
-  <div class="row" style="justify-content:space-between"><div><p class="mute"><span data-t>Game code</span> · <span class="lobvar" id="lobbyVar"></span></p><div class="code" id="codeOut"></div></div></div>
-  <ul id="players"></ul>
-  <p class="mute" id="lobbyNote"></p>
-  <div class="row"><button class="btn hot" id="startBtn" data-t>Start game</button></div>
+<section class="panel lobby" id="online" hidden>
+  <div id="lobFull">
+    <p class="mute"><span data-t>Game code</span> · <span class="lobvar" id="lobbyVar"></span></p>
+    <div class="coderow"><div class="code" id="codeOut"></div><div class="row"><button type="button" class="btn" id="copyBtn" data-t>Copy</button><button type="button" class="btn" id="shareBtn" hidden data-t>Share</button></div></div>
+    <ul id="players"></ul>
+    <p class="mute" id="lobbyNote"></p>
+    <div class="row"><button type="button" class="btn hot" id="startBtn" data-t>Start game</button></div>
+  </div>
+  <div class="lobmini" id="lobMini"><b id="codeMini"></b><span id="plMini"></span></div>
 </section>
 <div id="game" style="display:grid;gap:14px" hidden>
 <section class="opps" id="opps"></section>
@@ -164,24 +168,23 @@ body.dark .opp,body.dark .me{background:rgba(0,0,0,.3)}
   <div class="hand" id="hand"></div>
 </section>
 </div>
-<details id="help" hidden>
-  <summary data-t>How to play</summary>
-  <ul id="rules"></ul>
-</details>
 </div>
 
 <canvas id="fx" hidden></canvas>
 <div class="flash" id="flash" aria-live="polite"></div>
 <div class="veil" id="pick"><div class="box"><h2 id="pickT">Pick a colour</h2><p id="pickP"></p>
   <div class="picks" id="picks"></div></div></div>
-<div class="veil" id="end"><div class="box"><h2 id="endT"></h2><p id="endP"></p><div class="row" style="justify-content:center"><button class="btn hot" id="againBtn" data-t>Play again</button><button class="btn" id="closeBtn" data-t>Close</button></div></div></div>
+<div class="veil" id="end"><div class="box" role="dialog" aria-modal="true" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="endb">
+ <button type="button" class="btn hot big" id="againBtn" data-t>Play again</button>
+ <div class="row"><button type="button" class="btn" id="setBtn"></button><a class="btn" href="/" id="homeBtn" data-t>All games</a></div>
+ <button type="button" class="lnk" id="viewBtn" data-t>View the board</button></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const T=window.T||(s=>s),RU=!!window.I18N&&I18N.lang==='ru';
-if(window.I18N){I18N.apply();$('langSw').innerHTML=I18N.switcher()}
+if(window.I18N)I18N.apply();
 const CN={r:'red',y:'yellow',g:'green',b:'blue',p:'pink',t:'teal',o:'orange',u:'purple',w:'any'};
 const LIGHT=['r','y','g','b'],DARK=['p','t','o','u'];
 const VN={skip:'Skip',rev:'Reverse','+1':'+1','+2':'+2','+4':'Wild +4','+4c':'+4','+5':'+5','+6':'Wild +6','+10':'Wild +10','w+2':'Wild +2','r+4':'Wild reverse +4',wild:'Wild',flip:'Flip',skipall:'Skip everyone',wdc:'Wild draw colour',disc:'Discard all',roul:'Colour roulette',skip2:'Skip two','t+2':'Targeted +2',swap:'Swap hands','#':'Wild number'};
@@ -212,7 +215,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16);
 let E=null,mode='menu',mySeat=0,botT,uid=0,lastTop=null,tallied=null,endClosed=null,sel=new Set(),selVar='classic',nBots=3;
 let roomNS,roomReady=false,gRoom=null,roomCode='',peersNow=[],myPeer=null,last={},moves=[],mvN=Date.now(),G=null,hostHere=false,hostVar='',nick='',joining=false;
-let wins={you:0,bots:0},lcSeen=null,fxSeen=null,curVr='classic';
+let wins={you:0,bots:0},lcSeen=null,fxSeen=null,curVr='classic',bar=null;
 try{wins=JSON.parse(localStorage.getItem('cc-wins'))||wins;nick=localStorage.getItem('cc-nick')||'';const sv=localStorage.getItem('cc-var');if(VARS[sv])selVar=sv;nBots=+localStorage.getItem('cc-bots')||3}catch(e){}
 const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
@@ -483,12 +486,7 @@ function render(){
   $('game').hidden=!V;
   document.body.classList.toggle('dark',!!V&&V.side==='D');
   const vr=V?V.variant:(mode==='guest'?hostVar:selVar);
-  $('vrChip').hidden=mode==='menu';$('vrChip').textContent=VARS[vr]?T(VARS[vr].name):'';
-  $('menuBtn').hidden=mode==='menu';
-  $('newBtn').hidden=!(mode==='local'||(mode==='host'&&E));
-  $('tally').textContent=tallyT();
-  $('rules').innerHTML=(VARS[vr]||VARS.classic).rules.map(r=>`<li>${esc(T(r))}</li>`).join('')+'<li>'+T('When a player is down to one card, everyone sees a <b>Last card!</b> alert. First to empty their hand wins.')+'</li>';
-  $('help').hidden=mode==='menu';
+  if(bar)bar.set({sub:Nav.step==='setup'||!VARS[vr]?'':T(VARS[vr].name)+(mode!=='local'&&roomCode?' · '+T('Game code')+' '+roomCode.toUpperCase():'')});
   if(!V){$('end').classList.remove('show');return}
   curVr=V.variant;
   const n=V.names.length,me=V.me,meOut=me>=0&&V.out[me],mine=me>=0&&V.cur===me&&!V.over&&!meOut;
@@ -532,12 +530,13 @@ function render(){
   if(V.lc&&!V.over){const k=V.gid+':'+V.lc[1];if(k!==lcSeen){lcSeen=k;flash(V.lc[0]===me?T('Last card!'):T('{n}: Last card!',{n:V.names[V.lc[0]]||T('Someone')}))}}
   if(V.over){
     if(fxSeen!==V.gid){fxSeen=V.gid;confetti()}
-    if(tallied!==V.gid&&me>=0){tallied=V.gid;if(V.win===me)wins.you++;else if(V.win>=0)wins.bots++;save('cc-wins',JSON.stringify(wins));$('tally').textContent=tallyT()}
+    if(tallied!==V.gid&&me>=0){tallied=V.gid;if(V.win===me)wins.you++;else if(V.win>=0)wins.bots++;save('cc-wins',JSON.stringify(wins))}
     if(endClosed!==V.gid){
       $('endT').textContent=V.win===me?T('You win!'):V.win>=0?T('{n} wins',{n:V.names[V.win]}):T('Game over');
       $('endP').textContent=(V.win>=0?T(V.win===me?'You score {n} points from the cards left in other hands.':'They score {n} points from the cards left in other hands.',{n:V.score})+' ':'')+(mode==='guest'?T(' Waiting for the host to start the next round.').trim():'');
       $('againBtn').hidden=mode==='guest';
-      $('end').classList.add('show');
+      $('setBtn').textContent=mode==='local'?T('Change settings'):T('Leave room');
+      if(!$('end').classList.contains('show')){$('end').classList.add('show');($('againBtn').hidden?$('setBtn'):$('againBtn')).focus()}
     }
   }else $('end').classList.remove('show');
 }
@@ -593,33 +592,54 @@ $('playBtn').onclick=()=>{const V=view();if(!V||V.variant!=='dos')return;const i
 const draw=()=>{const V=view();if(V&&!V.over&&V.cur===V.me&&V.drawnId===-1)doAct('draw')};
 $('drawBtn').onclick=draw;$('deck').onclick=draw;
 $('passBtn').onclick=()=>doAct('pass');
-$('closeBtn').onclick=()=>{const V=view();endClosed=V&&V.gid;$('end').classList.remove('show')};
+const closeEnd=()=>{const V=view();endClosed=V&&V.gid;$('end').classList.remove('show')};
+$('viewBtn').onclick=closeEnd;
+$('setBtn').onclick=()=>{closeEnd();Nav.back()};
+$('homeBtn').onclick=()=>leaveRoom();
+$('end').addEventListener('click',e=>{if(e.target.id==='end')closeEnd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('end').classList.contains('show'))closeEnd()});
 
-function newLocal(){mode='local';mySeat=0;newEngine([{name:T('You'),type:'me'},...['Mira','Tobi','Zane'].slice(0,nBots).map(name=>({name,type:'bot'}))],selVar)}
+function newLocal(){mode='local';mySeat=0;recent();if(Nav.step!=='play')Nav.go('play');newEngine([{name:T('You'),type:'me'},...['Mira','Tobi','Zane'].slice(0,nBots).map(name=>({name,type:'bot'}))],selVar)}
 function hostStart(){
   const guests=peersNow.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.role==='guest').slice(0,3);
   if(!guests.length)return;
   mySeat=0;
   newEngine([{name:nick||T('Host'),type:'me',peer:myPeer},...guests.map(p=>({name:clean(p.presence.nm)||T('Friend'),type:'remote',peer:p.peer}))],selVar);
 }
-$('newBtn').onclick=()=>mode==='host'?hostStart():newLocal();
 $('againBtn').onclick=()=>mode==='host'?hostStart():newLocal();
 
-let step=1;
 $('vgrid').innerHTML=Object.entries(VARS).map(([k,v])=>`<button class="vt" data-v="${k}"><span class="vthumb">${cardHTML({...v.sample,id:-1},'',k,'span')}</span><span class="vtx"><b>${T(v.name)}</b><span>${esc(T(v.tag))}</span><small>${esc(T('Best for: {b}',{b:T(v.best)}))}</small></span></button>`).join('');
-$('vgrid').addEventListener('click',e=>{const b=e.target.closest('.vt');if(!b)return;selVar=b.dataset.v;save('cc-var',selVar);step=2;$('onNote').textContent='';render();scrollTo(0,0)});
-$('backBtn').onclick=()=>{step=1;render()};
+$('vgrid').addEventListener('click',e=>{const b=e.target.closest('.vt');if(!b)return;selVar=b.dataset.v;save('cc-var',selVar);$('onNote').textContent='';Nav.go('who');scrollTo(0,0)});
 $('botsSeg').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;nBots=+b.dataset.n;save('cc-bots',nBots);render()});
-$('soloBtn').onclick=()=>{newLocal()};
-$('menuBtn').onclick=()=>{leaveRoom();clearTimeout(botT);E=null;mode='menu';step=1;$('end').classList.remove('show');render()};
+let how='cpu';try{how=localStorage.getItem('cc-how')==='host'?'host':'cpu'}catch(e){}
+const hows=[...document.querySelectorAll('.hc')];
+function setHow(h,focus){
+  how=h;save('cc-how',h);$('onNote').textContent='';
+  for(const b of hows){const on=b.dataset.how===h;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
+  document.querySelectorAll('.opts [data-for]').forEach(d=>d.hidden=d.dataset.for!==h);
+  render();
+}
+hows.forEach(b=>b.onclick=()=>setHow(b.dataset.how));
+document.querySelector('.how').addEventListener('keydown',e=>{
+  const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();
+  const i=hows.findIndex(b=>b.dataset.how===how);setHow(hows[(i+d+hows.length)%hows.length].dataset.how,true);
+});
+$('goBtn').onclick=()=>{if(how==='cpu')return newLocal();const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];enterRoom(c,'host',$('nick').value)};
+$('rulesLink').onclick=e=>{e.preventDefault();rulesSheet()};
+function teardown(){leaveRoom();clearTimeout(botT);E=null;mode='menu';$('end').classList.remove('show');Nav.closeAll();render()}
 function renderStart(){
   const m=mode==='menu';$('start').hidden=!m;if(!m)return;
-  $('step1').hidden=step!==1;$('step2').hidden=step!==2;
+  $('step1').hidden=Nav.step!=='setup';$('step2').hidden=Nav.step!=='who';
   $('s2var').textContent=`${T(VARS[selVar].name)}: ${T(VARS[selVar].tag)}`;
+  $('rulesLink').textContent=T('New to {g}? Read the rules',{g:T(VARS[selVar].name)});
   $('botsSeg').querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===nBots));
+  $('record').textContent=T('Your record: {t}',{t:tallyT()});
   for(const id of ['nick','jName'])if(!$(id).value&&nick)$(id).value=nick;
   const ok=roomReady&&!!roomNS;
-  $('createBtn').disabled=$('joinBtn').disabled=!ok||joining;
+  $('joinBtn').disabled=!ok||joining;
+  $('joinBtn').textContent=T(joining&&Nav.step==='setup'?'Connecting…':'Join game');
+  $('goBtn').disabled=how==='host'&&(!ok||joining);
+  $('goBtn').textContent=T(how==='cpu'?'Start game':joining?'Connecting…':'Create game');
   const why=T(!roomReady?'Connecting…':ok?'':(window.claude?"Online play isn't available in this view. Everyone needs to be signed in to Claude and open this page from a link that's been shared with them.":"Online play isn't available in this browser."));
   $('onlineWhy').textContent=why;$('joinWhy').textContent=why;
 }
@@ -680,21 +700,24 @@ function relayRoomNS(){
 async function enterRoom(code,role,name){
   if(!roomNS||joining)return;
   nick=clean(name)||(role==='host'?T('Host'):T('Friend'));save('cc-nick',nick);
-  joining=true;$('onNote').textContent=T('Connecting…');render();
+  joining=true;$('onNote').textContent='';render();
   try{gRoom=await roomNS.join('cc-'+code,role)}catch(e){
     joining=false;
     $('onNote').textContent=T(e&&e.type==='peer-unavailable'?'No game found with that code. Make sure your friend has created the game and keeps the page open, then try again.':e&&e.type==='network'?"Couldn't reach the game servers. Your network may be blocking them; try switching between Wi-Fi and mobile data.":"Couldn't connect. Please try again.");
     return render()}
-  joining=false;$('onNote').textContent='';mode=role;roomCode=code;E=null;G=null;hostVar='';last={};moves=[];peersNow=[];myPeer=null;
+  joining=false;$('onNote').textContent='';
+  if(mode!=='menu'){gRoom.leave();gRoom=null;return}
+  mode=role;roomCode=code;E=null;G=null;hostVar='';last={};moves=[];peersNow=[];myPeer=null;
   gRoom.onPeers(onPeers,()=>{$('lobbyNote').textContent=T('Connection lost. Go back to the menu and join again.')});
   gRoom.presence(role==='host'?{role,nm:nick,vr:selVar}:{role,nm:nick,mv:[]}).catch(()=>{});
-  render();
+  recent();Nav.go('room');scrollTo(0,0);
 }
 function leaveRoom(){
   if(gRoom)gRoom.leave().catch(()=>{});
   gRoom=null;G=null;peersNow=[];roomCode='';
 }
 function onPeers(ch){
+  if(mode!=='host'&&mode!=='guest')return;
   peersNow=ch.peers;
   const meP=peersNow.find(p=>p.sameTab);if(meP)myPeer=meP.peer;
   if(mode==='host'){
@@ -719,7 +742,11 @@ function onPeers(ch){
 function renderOnline(){
   const on=mode==='host'||mode==='guest';
   $('online').hidden=!on;if(!on)return;
-  $('codeOut').textContent=roomCode.toUpperCase();
+  $('codeOut').textContent=$('codeMini').textContent=roomCode.toUpperCase();
+  const started=mode==='host'?!!E:!!G;
+  $('lobFull').hidden=started;$('lobMini').hidden=!started;$('online').classList.toggle('collapsed',started);
+  $('shareBtn').hidden=!navigator.share;
+  $('plMini').textContent=peersNow.filter(p=>p.presence&&p.presence.role).map(p=>(clean(p.presence.nm)||T('Player'))+(p.sameTab?T(' (you)'):'')).join(', ');
   const ul=$('players');ul.innerHTML='';
   for(const p of peersNow){
     if(!p.presence||!p.presence.role)continue;
@@ -736,11 +763,52 @@ function renderOnline(){
     ?T(playing?'Game in progress.':guests?(guests>3?'Up to 3 friends can play; the first three who joined play.':'Ready when you are.'):'Send this code to your friends. Waiting for them to join…')
     :T(!hostHere?'Waiting for the host…':playing?'Game in progress.':'Waiting for the host to start the game.');
 }
-$('createBtn').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];enterRoom(c,'host',$('nick').value)};
 $('joinBtn').onclick=()=>{const c=$('codeIn').value.trim().toLowerCase();if(!/^[a-z]{4}$/.test(c)){$('onNote').textContent=T('Enter the 4-letter code from your friend.');return}enterRoom(c,'guest',$('jName').value)};
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
 $('startBtn').onclick=hostStart;
-render();
+$('copyBtn').onclick=async()=>{
+  const c=roomCode.toUpperCase();let ok=false;
+  try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}}
+  if(ok){$('copyBtn').textContent=T('Copied!');setTimeout(()=>$('copyBtn').textContent=T('Copy'),1600)}
+};
+$('shareBtn').onclick=()=>{const g=T('Color Clash');navigator.share({title:g,text:T('Join my {g} game on Game Night. Code: {c}.',{g,c:roomCode.toUpperCase()}),url:location.origin+'/colorclash.html'}).catch(()=>{})};
+
+/* ---------- top bar, menu and screens ---------- */
+function recent(){try{let r=JSON.parse(localStorage.getItem('gh-recent'))||[];r=['/colorclash.html',...r.filter(h=>h!=='/colorclash.html'&&typeof h==='string')].slice(0,4);localStorage.setItem('gh-recent',JSON.stringify(r))}catch(e){}}
+function rulesSheet(){
+  const V=view(),vr=V?V.variant:mode==='guest'&&hostVar?hostVar:selVar,R=VARS[vr]||VARS.classic;
+  Nav.rules(T('How to play')+' · '+T(R.name),[...R.rules.map(r=>esc(T(r))),T('When a player is down to one card, everyone sees a <b>Last card!</b> alert. First to empty their hand wins.')]);
+}
+const online=()=>mode==='host'||mode==='guest';
+function leaveAsk(){
+  if(mode==='local'&&E&&!E.over)return Nav.confirm(T('Leave this game?'),T('Your progress in this game will be lost.'),T('Leave game'),T('Keep playing'));
+  if(online()&&peersNow.some(p=>!p.sameTab&&p.presence&&p.presence.role))return Nav.confirm(T('Leave the room?'),T('The game ends for everyone in the room.'),T('Leave'),T('Keep playing'));
+  return null;
+}
+async function newAsk(){
+  if(E&&!E.over&&!await Nav.confirm(T('Start a new game?'),T('The current game will be lost.'),T('New game'),T('Keep playing')))return;
+  mode==='host'?hostStart():newLocal();
+}
+function openMenu(){
+  const pre=Nav.step==='setup'||Nav.step==='who';
+  Nav.menu({title:T('Color Clash'),lang:pre,note:tallyT(),items:[
+    {icon:'↻',label:T('New game'),hidden:!(mode==='local'||(mode==='host'&&E)),onClick:newAsk},
+    {icon:'⚙',label:online()?T('Leave room'):T('Change settings'),hidden:pre,onClick:()=>Nav.back()},
+    {icon:'?',label:T('How to play'),onClick:rulesSheet},
+    {icon:'⌂',label:T('All games'),href:'/',onClick:async()=>{const a=leaveAsk();if(!a||await a){leaveRoom();location.href='/'}}}
+  ]});
+}
+bar=Nav.bar({title:T('Color Clash'),back:()=>Nav.back(),actions:[{icon:'?',label:T('How to play'),onClick:rulesSheet},{icon:'⋯',label:T('More'),onClick:openMenu}]});
+document.querySelector('.wrap').prepend(bar);
+document.title=T('Color Clash')+' · '+T('Game Night');
+Nav.steps({base:'setup',
+  show(s){if((s==='setup'||s==='who')&&mode!=='menu')teardown();else render();if(s==='setup'||s==='who')scrollTo(0,0)},
+  guard(from,to){
+    if(to==='play'||to==='room')return mode!=='menu';
+    if(to==='who'&&from==='setup')return true;
+    return leaveAsk()||true;
+  }});
+setHow(how);
 }
 </script>
 </body>

@@ -31,7 +31,18 @@ const RU={
 'All':'Все','Cards':'Карточные','Board':'Настольные','Quick':'Быстрые','Wins {n}':'Побед: {n}','Could not load the game. Please refresh the page.':'Не удалось загрузить игру. Обновите страницу.',
 // game names and sides
 'Durak':'Дурак','Chess':'Шахматы','Checkers':'Шашки','Ludo':'Лудо','Tic-tac-toe':'Крестики-нолики','Connect Four':'Четыре в ряд','Battleship':'Морской бой',
-'X (first)':'X (ходят первыми)','O (second)':'O (ходят вторыми)','Red (first)':'Красные (первые)','Yellow (second)':'Жёлтые (вторые)',
+'X (first)':'X (ходят первыми)','O (second)':'O (ходят вторыми)','Red (first)':'Красные (первые)',
+// navigation
+'All games':'Все игры','Back':'Назад','More':'Ещё','Cancel':'Отмена','OK':'ОК','Change settings':'Изменить настройки','Continue playing':'Продолжить игру',
+'Copy':'Копировать','Copied!':'Скопировано!','Share':'Поделиться',
+'Vs computer':'С компьютером','Play right now':'Играть прямо сейчас','Invite a friend':'Пригласить друга','Create an online game':'Создать онлайн-игру',
+'Join a friend':'Войти к другу','Enter their code':'Ввести код друга','How do you want to play?':'Как будете играть?',
+'Leave this game?':'Выйти из игры?','Leave the room?':'Покинуть комнату?','Leave':'Выйти','Leave game':'Выйти из игры','Leave room':'Покинуть комнату','Keep playing':'Продолжить',
+'Start a new game?':'Начать новую игру?','The current game will be lost.':'Текущая партия будет потеряна.',
+'The game ends for everyone in the room.':'Игра закончится для всех в комнате.','Your progress in this game will be lost.':'Прогресс в этой партии будет потерян.',
+'View the board':'Посмотреть на поле','Your record: {t}':'Ваш счёт: {t}','New to {g}? Read the rules':'Впервые играете в «{g}»? Прочитайте правила',
+'Join my {g} game on Game Night. Code: {c}.':'Присоединяйтесь к моей игре «{g}» в «Игровом вечере». Код: {c}.',
+'Rules':'Правила','Yellow (second)':'Жёлтые (вторые)',
 'White (first)':'Белые (первые)','Black (second)':'Чёрные (вторые)',
 // shell
 '← All games':'← Все игры','Menu':'Меню','New game':'Новая игра','Computer':'Компьютер','Play right now against the computer.':'Играйте прямо сейчас против компьютера.',
