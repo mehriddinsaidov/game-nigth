@@ -18,7 +18,7 @@
   const ok=['ttt','c4','chess','checkers','durak','ludo','battleship'];
   const g=new URLSearchParams(location.search).get('g');
   if(!ok.includes(g)){location.replace('/');return}
-  const srcs=['https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js','/net.js','/games/'+g+'.js','/shell.js'];
+  const srcs=['https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js','/net.js','/nav.js','/games/'+g+'.js','/shell.js'];
   const next=i=>{if(i>=srcs.length)return;const s=document.createElement('script');s.src=srcs[i];s.onload=()=>next(i+1);
     s.onerror=()=>{if(i<2)next(i+1);else document.body.textContent=T('Could not load the game. Please refresh the page.')};document.body.appendChild(s)};
   next(0);

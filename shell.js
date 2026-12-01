@@ -1,7 +1,8 @@
-/* Shared shell: menu, computer opponents, online rooms, status line and end screen.
+/* Shared shell: top bar, setup screen, computer opponents, online rooms, status line and end screen.
    A game defines window.GAME = {id,name,minP,maxP,sides?,levels?,rules,init,actors,apply,result,bot,status,render}. */
 (()=>{
-const GM=window.GAME;
+const GM=window.GAME,Nav=window.Nav,NET=window.Net;
+const safeResult=s=>{try{return GM.result(s)}catch(e){return null}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯]/g,'').trim().slice(0,16);
@@ -10,47 +11,129 @@ const K=k=>'gh-'+GM.id+'-'+k;
 const load=(k,d)=>{try{const v=localStorage.getItem(K(k));return v==null?d:JSON.parse(v)}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
 let nick='';try{nick=localStorage.getItem('gh-nick')||''}catch(e){}
-const opts=Object.assign({level:'normal',bots:GM.defBots||1,side:0},load('opts',{}));
+const opts=Object.assign({level:'normal',bots:GM.defBots||1,side:0,how:'cpu'},load('opts',{}));
+if(!['cpu','host','join'].includes(opts.how))opts.how='cpu';
 let mode='menu',S=null,names=[],kinds=[],peers=[],me=0,gid='',botT=null;
 let room=null,roomCode='',peersNow=[],myPeer=null,last={},moves=[],mvN=Date.now(),HG=null,hostHere=false,joining=false;
 let fxSeen=null,tallied=null,endClosed=null,wins=load('wins',{w:0,l:0,d:0});
 const BOTN=['Mira','Tobi','Zane'];
 const T=window.T||(s=>s),tokN=window.I18N?I18N.tok:(s,nm)=>String(s||'').replace(/@(\d)/g,(_,k)=>nm[+k]||'Someone');
 const GN=T(GM.name);
+const HREF='/play.html?g='+GM.id;
+const recent=()=>{try{let r=JSON.parse(localStorage.getItem('gh-recent'))||[];r=[HREF,...r.filter(h=>h!==HREF&&typeof h==='string')].slice(0,4);localStorage.setItem('gh-recent',JSON.stringify(r))}catch(e){}};
 
 document.title=GN+' · '+T('Game Night');
-const seg=(id,label,items,cur)=>`<p class="optl">${T(label)}</p><div class="seg" id="${id}">${items.map(([v,t])=>`<button class="btn" data-v="${v}" aria-pressed="${v==cur}">${esc(T(t))}</button>`).join('')}</div>`;
+const seg=(key,label,items,cur)=>`<p class="optl">${T(label)}</p><div class="seg" data-key="${key}" role="group" aria-label="${esc(T(label))}">${items.map(([v,t])=>`<button type="button" class="btn" data-v="${v}" aria-pressed="${v==cur}">${esc(T(t))}</button>`).join('')}</div>`;
+const sideSeg=()=>GM.sides?seg('side','You play',[[0,GM.sides[0]],[1,GM.sides[1]],[2,'Random']],opts.side):'';
+const HOW=[['cpu','♠','Vs computer','Play right now'],['host','♥','Invite a friend','Create an online game'],['join','♣','Join a friend','Enter their code']];
 document.body.innerHTML=`<div class="wrap">
-<header><div class="row"><a class="btn" href="/">${T('← All games')}</a><h1>${esc(GN)}</h1></div>
-<div class="row"><button class="btn" id="menuBtn" hidden>${T('Menu')}</button><button class="btn" id="newBtn" hidden>${T('New game')}</button>${window.I18N?I18N.switcher():''}</div>
-<span class="tally" id="tally"></span></header>
-<section id="start" class="who">
- <div class="panel"><h3>${T('Computer')}</h3><p class="mute">${T('Play right now against the computer.')}</p>
-  ${GM.levels?seg('lvSeg','Difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],opts.level):''}
-  ${GM.maxP>2?seg('nbSeg','Opponents',Array.from({length:GM.maxP-1},(_,i)=>[i+1,`${i+1} opponent${i?'s':''}`]),opts.bots):''}
-  ${GM.sides?seg('sdSeg','You play',[[0,GM.sides[0]],[1,GM.sides[1]],[2,'Random']],opts.side):''}
-  <div class="row"><button class="btn hot" id="soloBtn">${T('Start game')}</button></div></div>
- <div class="panel"><h3>${T('Friends online')}</h3><p class="mute">${GM.maxP>2?T('Create a game and send the 4-letter code to up to {n} friends.',{n:GM.maxP-1}):T('Create a game and send the 4-letter code to a friend.')}</p>
+<section id="start" class="setup">
+ <h2 class="q" id="howQ">${T('How do you want to play?')}</h2>
+ <div class="how" role="radiogroup" aria-labelledby="howQ">${HOW.map(([k,ic,t,s])=>`<button type="button" class="hc" role="radio" data-how="${k}"><i aria-hidden="true">${ic}</i><span><b>${T(t)}</b><small>${T(s)}</small></span></button>`).join('')}</div>
+ <div class="panel opts">
+  <div data-for="cpu">
+   ${GM.levels?seg('level','Difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],opts.level):''}
+   ${GM.maxP>2?seg('bots','Opponents',Array.from({length:GM.maxP-1},(_,i)=>[i+1,`${i+1} opponent${i?'s':''}`]),opts.bots):''}
+   ${sideSeg()}
+   <p class="rec" id="record"></p>
+  </div>
+  <div data-for="host">
+   <p class="mute">${GM.maxP>2?T('Create a game and send the 4-letter code to up to {n} friends.',{n:GM.maxP-1}):T('Create a game and send the 4-letter code to a friend.')}</p>
+   <label>${T('Your name')} <input id="nick" maxlength="16" autocomplete="nickname" placeholder="${T('e.g. Ali')}"></label>
+   ${GM.maxP===2?sideSeg():''}
+  </div>
+  <div data-for="join">
+   <div class="row"><label>${T('Code')} <input id="codeIn" class="code-in" placeholder="${T('CODE')}" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+   <label>${T('Your name')} <input id="nick2" maxlength="16" autocomplete="nickname" placeholder="${T('e.g. Ali')}"></label></div>
+  </div>
   <p class="mute" id="netWhy"></p>
-  <label>${T('Your name')} <input id="nick" maxlength="16" autocomplete="nickname" placeholder="${T('e.g. Ali')}"></label>
-  <div class="row"><button class="btn hot" id="createBtn">${T('Create game')}</button></div>
-  <label>${T('Got a code?')} <input id="codeIn" class="code-in" placeholder="${T('CODE')}" maxlength="4"></label>
-  <div class="row"><button class="btn" id="joinBtn">${T('Join game')}</button></div></div>
- <p class="note" id="onNote" aria-live="polite"></p>
+  <p class="note" id="onNote" aria-live="polite"></p>
+ </div>
+ <p class="rlink"><a href="#" id="rulesLink">${esc(T('New to {g}? Read the rules',{g:GN}))}</a></p>
+ <div class="cta"><button type="button" class="btn hot" id="goBtn"></button></div>
 </section>
-<section class="panel" id="lobby" hidden><p class="mute">${T('Game code')}</p><div class="code" id="codeOut"></div><ul id="players"></ul><p class="mute" id="lobbyNote"></p><div class="row"><button class="btn hot" id="startBtn">${T('Start game')}</button></div></section>
+<section class="panel lobby" id="lobby" hidden>
+ <div id="lobFull">
+  <p class="mute">${T('Game code')}</p>
+  <div class="coderow"><div class="code" id="codeOut"></div><div class="row"><button type="button" class="btn" id="copyBtn">${T('Copy')}</button><button type="button" class="btn" id="shareBtn" hidden>${T('Share')}</button></div></div>
+  <ul id="players"></ul><p class="mute" id="lobbyNote"></p>
+  <div class="row"><button type="button" class="btn hot" id="startBtn">${T('Start game')}</button></div>
+ </div>
+ <div class="lobmini" id="lobMini"><b id="codeMini"></b><span id="plMini"></span></div>
+</section>
 <section id="game" hidden style="display:grid;gap:10px"><div class="status" id="status"><div><p id="stMain"></p><small id="stSub"></small></div></div><div id="board"></div><div class="row" id="controls"></div></section>
-<details id="help"><summary>${T('How to play')}</summary><ul>${GM.rules.map(r=>`<li>${esc(T(r))}</li>`).join('')}</ul></details>
 </div>
 <canvas id="fx" hidden></canvas>
 <div class="veil" id="ask"><div class="box"><h2 id="askT"></h2><p id="askP"></p><div class="picks" id="askB"></div></div></div>
-<div class="veil" id="end"><div class="box"><h2 id="endT"></h2><p id="endP"></p><div class="row" style="justify-content:center"><button class="btn hot" id="againBtn">${T('Play again')}</button><button class="btn" id="closeBtn">${T('Close')}</button></div></div></div>`;
+<div class="veil" id="end"><div class="box" role="dialog" aria-modal="true" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><div class="endb">
+ <button type="button" class="btn hot big" id="againBtn">${T('Play again')}</button>
+ <div class="row"><button type="button" class="btn" id="setBtn"></button><a class="btn" href="/" id="homeBtn">${T('All games')}</a></div>
+ <button type="button" class="lnk" id="viewBtn">${T('View the board')}</button></div></div></div>`;
 
-for(const [id,key,num] of [['lvSeg','level',0],['nbSeg','bots',1],['sdSeg','side',1]]){
-  const el=$(id);if(!el)continue;
-  el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;opts[key]=num?+b.dataset.v:b.dataset.v;save('opts',opts);el.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+/* ---------- top bar and menu ---------- */
+const rulesSheet=()=>Nav.rules(T('How to play')+' · '+GN,GM.rules.map(r=>esc(T(r))));
+const inGame=()=>mode==='local'&&S&&!safeResult(S);
+const othersHere=()=>peersNow.some(p=>!p.sameTab&&p.presence&&p.presence.role);
+const online=()=>mode==='host'||mode==='guest';
+function leaveAsk(){
+  if(inGame())return Nav.confirm(T('Leave this game?'),T('Your progress in this game will be lost.'),T('Leave game'),T('Keep playing'));
+  if(online()&&othersHere())return Nav.confirm(T('Leave the room?'),T('The game ends for everyone in the room.'),T('Leave'),T('Keep playing'));
+  return null;
 }
-$('nick').value=nick;
+function openMenu(){
+  const setup=Nav.step==='setup';
+  Nav.menu({title:GN,lang:setup,items:[
+    {icon:'↻',label:T('New game'),hidden:!(mode==='local'||(mode==='host'&&S)),onClick:newAsk},
+    {icon:'⚙',label:online()?T('Leave room'):T('Change settings'),hidden:setup,onClick:()=>Nav.back()},
+    {icon:'?',label:T('How to play'),onClick:rulesSheet},
+    {icon:'⌂',label:T('All games'),href:'/',onClick:async()=>{const a=leaveAsk();if(!a||await a){leaveRoom();location.href='/'}}}
+  ]});
+}
+async function newAsk(){
+  const busy=mode==='host'?S&&!safeResult(S):inGame();
+  if(busy&&!await Nav.confirm(T('Start a new game?'),T('The current game will be lost.'),T('New game'),T('Keep playing')))return;
+  mode==='host'?hostStart():newGame();
+}
+const bar=Nav.bar({title:GN,back:()=>Nav.back(),actions:[{icon:'?',label:T('How to play'),onClick:rulesSheet},{icon:'⋯',label:T('More'),onClick:openMenu}]});
+document.querySelector('.wrap').prepend(bar);
+$('rulesLink').onclick=e=>{e.preventDefault();rulesSheet()};
+
+/* ---------- setup screen ---------- */
+document.querySelectorAll('.seg[data-key]').forEach(el=>el.addEventListener('click',e=>{
+  const b=e.target.closest('[data-v]');if(!b)return;const key=el.dataset.key;
+  opts[key]=key==='level'?b.dataset.v:+b.dataset.v;save('opts',opts);
+  document.querySelectorAll(`.seg[data-key="${key}"] [data-v]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v));
+}));
+const hows=[...document.querySelectorAll('.hc')];
+function setHow(h,focus){
+  opts.how=h;save('opts',opts);$('onNote').textContent='';
+  for(const b of hows){const on=b.dataset.how===h;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()}
+  document.querySelectorAll('.opts [data-for]').forEach(d=>d.hidden=d.dataset.for!==h);
+  renderSetup();
+}
+hows.forEach(b=>b.onclick=()=>setHow(b.dataset.how));
+document.querySelector('.how').addEventListener('keydown',e=>{
+  const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();
+  const i=hows.findIndex(b=>b.dataset.how===opts.how);setHow(hows[(i+d+hows.length)%hows.length].dataset.how,true);
+});
+$('nick').value=$('nick2').value=nick;
+$('nick').oninput=()=>$('nick2').value=$('nick').value;$('nick2').oninput=()=>$('nick').value=$('nick2').value;
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+function go(){
+  if(opts.how==='cpu')return startLocal();
+  if(opts.how==='host'){const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];return enterRoom(c,'host')}
+  const c=$('codeIn').value.trim().toLowerCase();
+  if(!/^[a-z]{4}$/.test(c)){$('onNote').textContent=T('Enter the 4-letter code from your friend.');$('codeIn').focus();return}
+  enterRoom(c,'guest');
+}
+$('goBtn').onclick=go;
+function renderSetup(){
+  const on=opts.how!=='cpu';
+  $('goBtn').textContent=joining?T('Connecting…'):T(opts.how==='cpu'?'Start game':opts.how==='host'?'Create game':'Join game');
+  $('goBtn').disabled=on&&(!NET||joining);
+  $('netWhy').textContent=on&&!NET?T("Online play isn't available in this browser."):'';
+  $('record').textContent=T('Your record: {t}',{t:tally()});
+}
 
 /* ---------- effects ---------- */
 function confetti(){
@@ -105,23 +188,25 @@ function send(m){
   if(mode==='guest'){if(!room)return;moves.push({n:++mvN,m});moves=moves.slice(-6);room.presence({role:'guest',nm:nick,mv:moves}).catch(()=>{});return}
   apply(me,m);
 }
-function newGame(){gid=Date.now()+'';S=GM.init(kinds.length,{});endClosed=null;after()}
+function newGame(){gid=Date.now()+'';S=GM.init(kinds.length,{});endClosed=null;recent();after()}
 function startLocal(){
   const n=GM.maxP>2?Math.min(GM.maxP,1+opts.bots):2;
   me=GM.sides&&n===2?(opts.side===2?(Math.random()<.5?0:1):opts.side):0;
   kinds=Array.from({length:n},(_,i)=>i===me?'me':'bot');
   let k=0;names=kinds.map(t=>t==='me'?(nick||T('You')):(n>2?BOTN[k++]:T('Computer')));
-  peers=kinds.map(()=>'');mode='local';newGame();
+  peers=kinds.map(()=>'');mode='local';
+  if(Nav.step!=='play')Nav.go('play');
+  newGame();
 }
+function teardown(){leaveRoom();clearTimeout(botT);S=null;mode='menu';$('end').classList.remove('show');Nav.closeAll();render()}
 const tok=(t,V)=>tokN(T(t),V.names,V.me);
 const tally=()=>T('Wins {w} · losses {l}',wins)+(wins.d?T(' · draws {d}',wins):'');
 function render(){
   $('start').hidden=mode!=='menu';
-  $('lobby').hidden=!(mode==='host'||mode==='guest');
-  $('menuBtn').hidden=mode==='menu';
-  $('newBtn').hidden=!(mode==='local'||(mode==='host'&&S));
-  $('tally').textContent=tally();
-  renderLobby();renderNet();
+  $('lobby').hidden=!online();
+  bar.set({sub:online()&&roomCode?T('Game code')+' '+roomCode.toUpperCase():mode==='local'&&GM.levels?T({easy:'Easy',normal:'Normal',hard:'Hard'}[opts.level]||''):''});
+  if(mode==='menu')renderSetup();
+  renderLobby();
   const V=view();
   $('game').hidden=!V;
   if(!V){$('end').classList.remove('show');return}
@@ -134,54 +219,72 @@ function render(){
   try{GM.render({el:$('board'),ctl:$('controls'),s,me:V.me,names:V.names,acts,my,over:!!r,send,ask,esc,gid:V.gid})}catch(e){console.error(e)}
   if(r){
     if(fxSeen!==V.gid){fxSeen=V.gid;if(V.me>=0&&r.winners.includes(V.me))confetti()}
-    if(tallied!==V.gid&&V.me>=0){tallied=V.gid;if(r.draw)wins.d++;else if(r.winners.includes(V.me))wins.w++;else wins.l++;save('wins',wins);$('tally').textContent=tally()}
+    if(tallied!==V.gid&&V.me>=0){tallied=V.gid;if(r.draw)wins.d++;else if(r.winners.includes(V.me))wins.w++;else wins.l++;save('wins',wins)}
     if(endClosed!==V.gid){
       $('endT').textContent=r.draw?T('Draw'):V.me>=0&&r.winners.includes(V.me)?T('You win!'):V.me>=0?T('You lose'):T('{n} wins',{n:V.names[r.winners[0]]});
       $('endP').textContent=tok(r.text||'',V)+(mode==='guest'?T(' Waiting for the host to start the next round.'):'');
       $('againBtn').hidden=mode==='guest';
-      $('end').classList.add('show');
+      $('setBtn').textContent=online()?T('Leave room'):T('Change settings');
+      if(!$('end').classList.contains('show')){$('end').classList.add('show');($('againBtn').hidden?$('setBtn'):$('againBtn')).focus()}
     }
   }else $('end').classList.remove('show');
 }
-$('soloBtn').onclick=startLocal;
-$('newBtn').onclick=()=>mode==='host'?hostStart():newGame();
+const closeEnd=()=>{const V=view();endClosed=V&&V.gid;$('end').classList.remove('show')};
 $('againBtn').onclick=()=>mode==='host'?hostStart():newGame();
-$('closeBtn').onclick=()=>{const V=view();endClosed=V&&V.gid;$('end').classList.remove('show')};
-$('menuBtn').onclick=()=>{leaveRoom();clearTimeout(botT);S=null;mode='menu';$('end').classList.remove('show');render()};
+$('viewBtn').onclick=closeEnd;
+$('setBtn').onclick=()=>{closeEnd();Nav.back()};
+$('homeBtn').onclick=()=>leaveRoom();
+$('end').addEventListener('click',e=>{if(e.target.id==='end')closeEnd()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('end').classList.contains('show'))closeEnd()});
+
+/* ---------- screens ---------- */
+Nav.steps({base:'setup',
+  show(s){if(s==='setup'&&mode!=='menu')teardown();else render();if(s==='setup')scrollTo(0,0)},
+  guard(from,to){
+    if(to!=='setup')return mode!=='menu';
+    const a=leaveAsk();return a||true;
+  }});
 
 /* ---------- online ---------- */
-const NET=window.Net;
-function renderNet(){
-  if(mode!=='menu')return;
-  $('createBtn').disabled=$('joinBtn').disabled=!NET||joining;
-  $('netWhy').textContent=NET?'':T("Online play isn't available in this browser.");
-}
 function renderLobby(){
-  if(!(mode==='host'||mode==='guest'))return;
-  $('codeOut').textContent=roomCode.toUpperCase();
-  const ul=$('players');ul.innerHTML='';
-  for(const p of peersNow){if(!p.presence||!p.presence.role)continue;const li=document.createElement('li');li.textContent=(clean(p.presence.nm)||T('Player'))+(p.sameTab?T(' (you)'):'')+(p.presence.role==='host'?T(' · host'):'');ul.appendChild(li)}
+  if(!online())return;
+  const code=roomCode.toUpperCase();
+  $('codeOut').textContent=code;$('codeMini').textContent=code;
+  const ul=$('players');ul.innerHTML='';const nms=[];
+  for(const p of peersNow){if(!p.presence||!p.presence.role)continue;const n=(clean(p.presence.nm)||T('Player'))+(p.sameTab?T(' (you)'):'');nms.push(n);const li=document.createElement('li');li.textContent=n+(p.presence.role==='host'?T(' · host'):'');ul.appendChild(li)}
+  $('plMini').textContent=nms.join(', ');
   const guests=peersNow.filter(p=>!p.sameTab&&p.presence&&p.presence.role==='guest').length;
   const playing=mode==='host'?S&&!GM.result(S):HG&&HG.s&&!safeResult(HG.s);
+  const started=mode==='host'?!!S:!!(HG&&HG.s);
+  $('lobFull').hidden=!!started;$('lobMini').hidden=!started;
+  $('lobby').classList.toggle('collapsed',!!started);
   $('startBtn').hidden=mode!=='host'||!!playing;
   $('startBtn').disabled=guests<GM.minP-1;
+  $('shareBtn').hidden=!navigator.share;
   $('lobbyNote').textContent=mode==='host'
     ?(playing?T('Game in progress.'):guests?(guests>GM.maxP-1?(GM.maxP>2?T('Only {n} friends can play; the first to join get the seats.',{n:GM.maxP-1}):T('Only 1 friend can play; the first to join gets the seat.')):T('Ready when you are.')):T('Send this code to your friend. Waiting for them to join…'))
     :(!hostHere?T('Waiting for the host…'):playing?T('Game in progress.'):T('Waiting for the host to start the game.'));
 }
-const safeResult=s=>{try{return GM.result(s)}catch(e){return null}};
+$('copyBtn').onclick=async()=>{
+  const c=roomCode.toUpperCase();let ok=false;
+  try{await navigator.clipboard.writeText(c);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e2){}}
+  if(ok){$('copyBtn').textContent=T('Copied!');setTimeout(()=>$('copyBtn').textContent=T('Copy'),1600)}
+};
+$('shareBtn').onclick=()=>{const c=roomCode.toUpperCase();navigator.share({title:GN,text:T('Join my {g} game on Game Night. Code: {c}.',{g:GN,c}),url:location.origin+HREF}).catch(()=>{})};
 async function enterRoom(code,role){
   if(!NET||joining)return;
   nick=clean($('nick').value)||(role==='host'?T('Host'):T('Friend'));try{localStorage.setItem('gh-nick',nick)}catch(e){}
-  joining=true;$('onNote').textContent=T('Connecting…');render();
+  joining=true;$('onNote').textContent='';render();
   try{room=await NET.join(GM.id+'-'+code,role)}catch(e){
     joining=false;
     $('onNote').textContent=e&&e.type==='peer-unavailable'?T('No game found with that code. Make sure your friend created a {g} game and keeps the page open.',{g:GN}):e&&e.type==='network'?T("Couldn't reach the game servers. Try switching between Wi-Fi and mobile data."):T("Couldn't connect. Please try again.");
     return render()}
-  joining=false;$('onNote').textContent='';mode=role;roomCode=code;S=null;HG=null;last={};moves=[];peersNow=[];myPeer=null;
+  joining=false;$('onNote').textContent='';
+  if(Nav.step!=='setup'||mode!=='menu'){room.leave();room=null;return}
+  mode=role;roomCode=code;S=null;HG=null;last={};moves=[];peersNow=[];myPeer=null;
   room.onPeers(onPeers);
   room.presence(role==='host'?{role,nm:nick}:{role,nm:nick,mv:[]}).catch(()=>{});
-  render();
+  recent();Nav.go('room');scrollTo(0,0);
 }
 function leaveRoom(){if(room)room.leave().catch(()=>{});room=null;HG=null;peersNow=[];roomCode=''}
 function hostStart(){
@@ -193,6 +296,7 @@ function hostStart(){
   newGame();
 }
 function onPeers(ch){
+  if(!online())return;
   peersNow=ch.peers;
   const mp=peersNow.find(p=>p.sameTab);if(mp)myPeer=mp.peer;
   if(mode==='host'){
@@ -210,10 +314,8 @@ function onPeers(ch){
   }
   render();
 }
-$('createBtn').onclick=()=>{const a='abcdefghjkmnpqrstuvwxyz';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];enterRoom(c,'host')};
-$('joinBtn').onclick=()=>{const c=$('codeIn').value.trim().toLowerCase();if(!/^[a-z]{4}$/.test(c)){$('onNote').textContent=T('Enter the 4-letter code from your friend.');return}enterRoom(c,'guest')};
-$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
 $('startBtn').onclick=hostStart;
+setHow(opts.how);
 window.__shell={startLocal,apply,get S(){return S},set opts(o){Object.assign(opts,o)},get mode(){return mode},view,send,enterRoom,hostStart,get me(){return me}};
 render();
 })();

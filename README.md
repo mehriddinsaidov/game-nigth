@@ -18,11 +18,12 @@ play against the computer, or create an online game and send the 4-letter code t
 
 - `index.html`: the home page with a card for each game
 - `play.html?g=<id>`: loads one game (`ttt`, `c4`, `chess`, `checkers`, `durak`, `ludo`, `battleship`)
-- `shell.js` / `shell.css`: shared menu, difficulty options, online lobby, status line and end screen
+- `nav.js`: shared navigation for every page: top bar, bottom sheets, confirm dialog, and screen steps kept in browser history (so the phone Back button goes back one screen)
+- `shell.js` / `shell.css`: shared setup screen (vs computer / invite / join), online lobby, status line and end screen
 - `net.js`: online rooms over public MQTT relays (EMQX, HiveMQ, Mosquitto)
 - `games/*.js`: one file per game (`init`, `actors`, `apply`, `result`, `bot`, `status`, `render`)
 - `colorclash.html`: Color Clash, a self-contained page
-- `i18n.js`: English and Russian. The EN/RU switch in each page header saves the choice; the first visit follows the browser language.
+- `i18n.js`: English and Russian. The EN/RU switch (home page bar, or the ⋯ menu before a game) saves the choice; the first visit follows the browser language.
 
 ## Languages
 
