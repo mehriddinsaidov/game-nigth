@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shell.css">
+<style>
+.hero{display:grid;gap:6px;padding:8px 0 4px}
+.hero h1{font-size:clamp(40px,9vw,64px)}
+.hero h1 span:nth-child(1){color:var(--r)}.hero h1 span:nth-child(2){color:var(--y)}
+.hero p{margin:0;color:var(--mute);font-size:17px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.gc{display:grid;grid-template-rows:auto 1fr;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.28);border:2px solid var(--line);text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.gc:hover,.gc:focus-visible{transform:translateY(-3px);border-color:var(--y)}
+.gc .art{aspect-ratio:16/10;display:grid;place-items:center}
+.gc .art svg{width:100%;height:100%;display:block}
+.gc .tx{padding:12px 14px 14px;display:grid;gap:4px;align-content:start}
+.gc b{font:400 24px/1.05 "Lilita One",sans-serif}
+.gc span{font-size:15px;line-height:1.35}
+.gc small{color:var(--mute);font-size:13px}
+footer{color:var(--mute);font-size:13px;text-align:center;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero"><h1><span>Game</span> <span>Night</span></h1><p>Pick a game. Play against the computer, or create a game and send the code to friends.</p></section>
+<section class="grid" id="grid"></section>
+<footer>Online games link players through public relay servers, so anyone with the code can join.</footer>
+</div>
+<script>
+{
+const G=[
+ ['/colorclash.html','Color Clash','Match colours and numbers; six rule sets from Classic to No Mercy.','2–4 players · online',`<rect width="160" height="100" fill="#3a1f4d"/><g transform="translate(80 58)"><rect x="-22" y="-34" width="40" height="60" rx="6" fill="#2f6fdb" stroke="#fff" stroke-width="3" transform="rotate(-18) translate(-26 0)"/><rect x="-20" y="-34" width="40" height="60" rx="6" fill="#21a366" stroke="#fff" stroke-width="3" transform="rotate(14) translate(24 0)"/><rect x="-20" y="-36" width="40" height="60" rx="6" fill="#e63946" stroke="#fff" stroke-width="3"/><ellipse cx="0" cy="-6" rx="13" ry="20" fill="#fff" transform="rotate(28 0 -6)"/><text x="0" y="3" text-anchor="middle" font-size="22" font-family="Lilita One" fill="#e63946">7</text></g>`],
+ ['/play.html?g=durak','Durak','The classic Russian card game: attack, defend, and don\'t be the fool.','2–4 players · online',`<rect width="160" height="100" fill="#1f5a3a"/><g transform="translate(80 54)"><g transform="rotate(-12) translate(-22 0)"><rect x="-22" y="-32" width="44" height="64" rx="6" fill="#fffdf7" stroke="#ccc"/><text x="-14" y="-14" font-size="16" font-weight="800" fill="#1b1b1b">A</text><text x="0" y="16" font-size="28" text-anchor="middle" fill="#1b1b1b">♠</text></g><g transform="rotate(10) translate(22 0)"><rect x="-22" y="-32" width="44" height="64" rx="6" fill="#fffdf7" stroke="#ccc"/><text x="-14" y="-14" font-size="16" font-weight="800" fill="#d0202e">K</text><text x="0" y="16" font-size="28" text-anchor="middle" fill="#d0202e">♥</text></g></g>`],
+ ['/play.html?g=chess','Chess','The full game, including castling, en passant and promotion.','2 players · online',`<rect width="160" height="100" fill="#3b2650"/>${Array.from({length:40},(_,i)=>{const r=i/8|0,c=i%8;return (r+c)%2?`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="#9a6fb0"/>`:`<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="#eedfc5"/>`}).join('')}<text x="62" y="78" font-size="66" text-anchor="middle" fill="#fff" stroke="#1a1024" stroke-width="2.5" font-family="Segoe UI Symbol,DejaVu Sans,serif">♞︎</text><text x="104" y="80" font-size="56" text-anchor="middle" fill="#1a1024" font-family="Segoe UI Symbol,DejaVu Sans,serif">♛︎</text>`],
+ ['/play.html?g=checkers','Checkers','Russian draughts with flying kings and chain captures.','2 players · online',`<rect width="160" height="100" fill="#5a3a1c"/>${Array.from({length:40},(_,i)=>{const r=i/8|0,c=i%8;return `<rect x="${c*20}" y="${r*20}" width="20" height="20" fill="${(r+c)%2?'#8a5a33':'#f0d9b5'}"/>`}).join('')}<circle cx="60" cy="50" r="22" fill="#eee4d2" stroke="#8f846d" stroke-width="4"/><circle cx="104" cy="50" r="22" fill="#262626" stroke="#000" stroke-width="4"/><text x="104" y="60" font-size="26" text-anchor="middle" fill="#f2b705">♛</text>`],
+ ['/play.html?g=ludo','Ludo','Roll the die, race your four tokens home, knock others back to base.','2–4 players · online',`<rect width="160" height="100" fill="#fff"/><rect x="30" y="0" width="50" height="50" fill="#e63946"/><rect x="80" y="0" width="50" height="50" fill="#21a366"/><rect x="80" y="50" width="50" height="50" fill="#f2b705"/><rect x="30" y="50" width="50" height="50" fill="#2f6fdb"/><rect x="58" y="28" width="44" height="44" rx="9" fill="#fff" stroke="#1a1024" stroke-width="3"/><circle cx="70" cy="40" r="4.5" fill="#1a1024"/><circle cx="90" cy="60" r="4.5" fill="#1a1024"/><circle cx="80" cy="50" r="4.5" fill="#1a1024"/>`],
+ ['/play.html?g=ttt','Tic-tac-toe','Three in a row. Quick to learn; the hard computer never loses.','2 players · online',`<rect width="160" height="100" fill="#2a1537"/><g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"><path d="M67 14V86M93 14V86M44 38H116M44 62H116"/></g><path d="M48 18L62 32M62 18L48 32" stroke="#e63946" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="50" r="8" fill="none" stroke="#5aa0ff" stroke-width="5"/><path d="M98 66L112 80M112 66L98 80" stroke="#e63946" stroke-width="6" stroke-linecap="round"/><circle cx="105" cy="26" r="8" fill="none" stroke="#5aa0ff" stroke-width="5"/>`],
+ ['/play.html?g=c4','Connect Four','Drop discs and line up four before your opponent does.','2 players · online',`<rect width="160" height="100" fill="#2f6fdb"/>${Array.from({length:28},(_,i)=>{const r=i/7|0,c=i%7;const f=[22,23,24,15,16,17,9,10,25,26,18,3];const col=f.indexOf(i)<0?'#1a1030':(f.indexOf(i)%2?'#f2b705':'#e63946');return `<circle cx="${23+c*19}" cy="${18+r*22}" r="8" fill="${col}"/>`}).join('')}`],
+ ['/play.html?g=battleship','Battleship','Find and sink the enemy fleet before they sink yours.','2 players · online',`<rect width="160" height="100" fill="#1d3e6e"/>${Array.from({length:60},(_,i)=>{const r=i/12|0,c=i%12;return `<rect x="${8+c*12.2}" y="${10+r*16.5}" width="11" height="15" rx="2" fill="#24497f"/>`}).join('')}<rect x="32" y="43" width="58" height="15" rx="7" fill="#8c97a8"/><rect x="105" y="10" width="11" height="31" rx="5" fill="#8c97a8"/><rect x="56" y="43" width="11" height="15" fill="#e63946"/><path d="M58 45l7 11M65 45l-7 11" stroke="#fff" stroke-width="2"/><circle cx="135" cy="76" r="3" fill="#9fc3ff"/><circle cx="20" cy="18" r="3" fill="#9fc3ff"/>`]
+];
+document.getElementById('grid').innerHTML=G.map(([h,n,d,m,svg])=>`<a class="gc" href="${h}"><span class="art"><svg viewBox="0 0 160 100" aria-hidden="true">${svg}</svg></span><span class="tx"><b>${n}</b><span>${d}</span><small>${m} · or vs computer</small></span></a>`).join('');
+}
+</script>
+</body>
+</html>
