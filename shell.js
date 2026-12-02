@@ -284,9 +284,10 @@ async function enterRoom(code,role){
   mode=role;roomCode=code;S=null;HG=null;last={};moves=[];peersNow=[];myPeer=null;
   room.onPeers(onPeers);
   room.presence(role==='host'?{role,nm:nick}:{role,nm:nick,mv:[]}).catch(()=>{});
+  if(window.Chat)Chat.attach(room);
   recent();Nav.go('room');scrollTo(0,0);
 }
-function leaveRoom(){if(room)room.leave().catch(()=>{});room=null;HG=null;peersNow=[];roomCode=''}
+function leaveRoom(){if(window.Chat)Chat.detach();if(room)room.leave().catch(()=>{});room=null;HG=null;peersNow=[];roomCode=''}
 function hostStart(){
   const guests=peersNow.filter(p=>!p.sameTab&&p.presence&&p.presence.role==='guest').slice(0,GM.maxP-1);
   if(guests.length<GM.minP-1)return;

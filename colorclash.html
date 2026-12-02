@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="/i18n.js"></script>
 <script src="/nav.js"></script>
+<script src="/chat.js"></script>
 <link rel="stylesheet" href="/shell.css">
 <style>
 /* Color Clash: table, cards and start screen on top of the shared table theme (shell.css) */
@@ -711,9 +712,11 @@ async function enterRoom(code,role,name){
   mode=role;roomCode=code;E=null;G=null;hostVar='';last={};moves=[];peersNow=[];myPeer=null;
   gRoom.onPeers(onPeers,()=>{$('lobbyNote').textContent=T('Connection lost. Go back to the menu and join again.')});
   gRoom.presence(role==='host'?{role,nm:nick,vr:selVar}:{role,nm:nick,mv:[]}).catch(()=>{});
+  if(window.Chat)Chat.attach(gRoom);
   recent();Nav.go('room');scrollTo(0,0);
 }
 function leaveRoom(){
+  if(window.Chat)Chat.detach();
   if(gRoom)gRoom.leave().catch(()=>{});
   gRoom=null;G=null;peersNow=[];roomCode='';
 }

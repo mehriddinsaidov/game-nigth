@@ -20,6 +20,7 @@ play against the computer, or create an online game and send the 4-letter code t
 - `play.html?g=<id>`: loads one game (`ttt`, `c4`, `chess`, `checkers`, `durak`, `ludo`, `battleship`)
 - `nav.js`: shared navigation for every page: top bar, bottom sheets, confirm dialog, and screen steps kept in browser history (so the phone Back button goes back one screen)
 - `shell.js` / `shell.css`: shared setup screen (vs computer / invite / join), online lobby, status line and end screen
+- `chat.js`: room chat in online games. Each player keeps their last 15 messages in their room presence, so it uses the same relays and needs no server
 - `net.js`: online rooms over public MQTT relays (EMQX, HiveMQ, Mosquitto)
 - `games/*.js`: one file per game (`init`, `actors`, `apply`, `result`, `bot`, `status`, `render`)
 - `colorclash.html`: Color Clash, a self-contained page

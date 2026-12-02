@@ -178,6 +178,10 @@ const RU={
 'Connection lost. Go back to the menu and join again.':'Связь потеряна. Вернитесь в меню и подключитесь снова.',
 'Up to 3 friends can play; the first three who joined play.':'Играть могут до 3 друзей — играют первые трое.',
 'Send this code to your friends. Waiting for them to join…':'Отправьте этот код друзьям. Ждём подключения…',
+// chat
+'Chat':'Чат','Close chat':'Закрыть чат','Message':'Сообщение','Send':'Отправить','Quick replies':'Быстрые ответы',
+'Chat ({n} new)':'Чат (новых: {n})','No messages yet. Say hi!':'Сообщений пока нет. Поздоровайтесь!',
+'{n} joined':'{n} заходит в комнату','{n} left':'{n} выходит из комнаты','Only you here':'В комнате только вы','{n} in the room':'В комнате: {n}',
 'red':'красный','yellow':'жёлтый','green':'зелёный','blue':'синий','pink':'розовый','teal':'бирюзовый','orange':'оранжевый','purple':'фиолетовый','any':'любой',
 };
 
