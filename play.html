@@ -15,7 +15,7 @@
 <script>
 (()=>{
   const T=window.T||(s=>s);if(window.I18N)I18N.apply();
-  const ok=['ttt','c4','chess','checkers','durak','ludo','battleship'];
+  const ok=['ttt','c4','chess','checkers','durak','ludo','battleship','dots','merge','memory','math','ink','light'];
   const g=new URLSearchParams(location.search).get('g');
   if(!ok.includes(g)){location.replace('/');return}
   const srcs=['https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js','/net.js','/chat.js','/nav.js','/games/'+g+'.js','/shell.js'];

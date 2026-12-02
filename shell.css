@@ -98,7 +98,7 @@ h3{font-size:21px;color:var(--paper-ink)}
 .hc[aria-checked=true] small{color:var(--paper-mute)}
 .hc[aria-checked=true] i{background:var(--gold);color:#1d1503}
 .hc[aria-checked=true]::after{content:"✓";position:absolute;top:10px;right:12px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font:800 12px var(--fb)}
-.opts>div{display:grid;gap:14px}
+.opts>div,.optw{display:grid;gap:14px}
 .opts .note:empty,.opts .mute:empty{display:none}
 .rec{margin:0;font:600 14px var(--fb);color:var(--gold3)}
 .rlink{margin:0;text-align:center}

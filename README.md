@@ -13,16 +13,22 @@ play against the computer, or create an online game and send the 4-letter code t
 | Tic-tac-toe | 2 | Perfect-play computer on Hard |
 | Connect Four | 2 | Alpha-beta computer |
 | Battleship | 2 | Classic 10-ship fleet, hunt-and-target computer |
+| Red Light, Green Light | 1–4 | Hold to run on green, let go on red or go back to the start; three levels with less warning and time, best run times, or a race on the same lights |
+| Ink Trick | 1–4 | Stroop test: tap the ink colour, not the word. 30/60/90s time attack with a streak multiplier, or a race where the first right tap wins each word; optional words-only buttons |
+| Speed Math | 1–4 | Pick the right answer to quick sums: three sum levels, 10–30 questions, 30s–2 min clock or none; solo best scores or a race on the same questions, best of 3 |
+| Memory | 1–4 | Find the pairs: 12, 16 or 24 cards; solo for fewest moves and fastest time, or take turns with friends or the computer (whose memory fades by level) |
+| Doubles | 1–4 | Slide-and-merge puzzle: daily game (same tiles for everyone, streak), free play on 4×4–6×6 with undo, or a live race on the same tiles |
+| Dots and Boxes | 2–4 | 3×3, 5×5 or 7×7 boards, single game or best of 3/5, four computer levels up to Expert (double-dealing) |
 
 ## Files
 
 - `index.html`: the home page with a card for each game
-- `play.html?g=<id>`: loads one game (`ttt`, `c4`, `chess`, `checkers`, `durak`, `ludo`, `battleship`)
+- `play.html?g=<id>`: loads one game (`ttt`, `c4`, `chess`, `checkers`, `durak`, `ludo`, `battleship`, `dots`, `merge`, `memory`, `math`, `ink`, `light`)
 - `nav.js`: shared navigation for every page: top bar, bottom sheets, confirm dialog, and screen steps kept in browser history (so the phone Back button goes back one screen)
 - `shell.js` / `shell.css`: shared setup screen (vs computer / invite / join), online lobby, status line and end screen
 - `chat.js`: room chat in online games. Each player keeps their last 15 messages in their room presence, so it uses the same relays and needs no server
 - `net.js`: online rooms over public MQTT relays (EMQX, HiveMQ, Mosquitto)
-- `games/*.js`: one file per game (`init`, `actors`, `apply`, `result`, `bot`, `status`, `render`)
+- `games/*.js`: one file per game (`init`, `actors`, `apply`, `result`, `bot`, `status`, `render`; optional `levels` list, `opts` for extra setup choices such as board size, `optShow` to hide choices that don't apply, `record` for the line under the options, and `simultaneous` for games where everyone moves at once)
 - `colorclash.html`: Color Clash, a self-contained page
 - `i18n.js`: English and Russian. The EN/RU switch (home page bar, or the ⋯ menu before a game) saves the choice; the first visit follows the browser language.
 

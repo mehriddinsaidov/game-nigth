@@ -11,9 +11,16 @@ const K=k=>'gh-'+GM.id+'-'+k;
 const load=(k,d)=>{try{const v=localStorage.getItem(K(k));return v==null?d:JSON.parse(v)}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch(e){}};
 let nick='';try{nick=localStorage.getItem('gh-nick')||''}catch(e){}
-const opts=Object.assign({level:'normal',bots:GM.defBots||1,side:0,how:'cpu'},load('opts',{}));
+const opts=Object.assign({level:'normal',bots:GM.defBots??1,side:0,how:'cpu'},load('opts',{}));
 if(!['cpu','host','join'].includes(opts.how))opts.how='cpu';
-let mode='menu',S=null,names=[],kinds=[],peers=[],me=0,gid='',botT=null;
+const LEVELS=Array.isArray(GM.levels)?GM.levels:[['easy','Easy'],['normal','Normal'],['hard','Hard']];
+if(GM.levels&&!LEVELS.some(([v])=>v===opts.level))opts.level='normal';
+for(const o of GM.opts||[])if(!o.items.some(([v])=>v==opts[o.key]))opts[o.key]=o.def;
+const gameOpts=()=>Object.fromEntries((GM.opts||[]).map(o=>[o.key,opts[o.key]]));
+const extraSegs=w=>(GM.opts||[]).filter(o=>!o.where||o.where.includes(w)).map(o=>seg(o.key,o.label,o.items,opts[o.key])).join('');
+const botSeg=()=>GM.maxP>2?seg('bots','Opponents',[...(GM.minP===1?[[0,'Just me']]:[]),...Array.from({length:GM.maxP-1},(_,i)=>[i+1,`${i+1} opponent${i?'s':''}`])],opts.bots):'';
+const minGuests=Math.max(1,GM.minP-1);
+let botI=0,mode='menu',S=null,names=[],kinds=[],peers=[],me=0,gid='',botT=null;
 let room=null,roomCode='',peersNow=[],myPeer=null,last={},moves=[],mvN=Date.now(),HG=null,hostHere=false,joining=false;
 let fxSeen=null,tallied=null,endClosed=null,wins=load('wins',{w:0,l:0,d:0});
 const BOTN=['Mira','Tobi','Zane'];
@@ -23,7 +30,7 @@ const HREF='/play.html?g='+GM.id;
 const recent=()=>{try{let r=JSON.parse(localStorage.getItem('gh-recent'))||[];r=[HREF,...r.filter(h=>h!==HREF&&typeof h==='string')].slice(0,4);localStorage.setItem('gh-recent',JSON.stringify(r))}catch(e){}};
 
 document.title=GN+' · '+T('Game Night');
-const seg=(key,label,items,cur)=>`<p class="optl">${T(label)}</p><div class="seg" data-key="${key}" role="group" aria-label="${esc(T(label))}">${items.map(([v,t])=>`<button type="button" class="btn" data-v="${v}" aria-pressed="${v==cur}">${esc(T(t))}</button>`).join('')}</div>`;
+const seg=(key,label,items,cur)=>`<div class="optw" data-opt="${key}"><p class="optl">${T(label)}</p><div class="seg" data-key="${key}" role="group" aria-label="${esc(T(label))}">${items.map(([v,t])=>`<button type="button" class="btn" data-v="${v}" aria-pressed="${v==cur}">${esc(T(t))}</button>`).join('')}</div></div>`;
 const sideSeg=()=>GM.sides?seg('side','You play',[[0,GM.sides[0]],[1,GM.sides[1]],[2,'Random']],opts.side):'';
 const HOW=[['cpu','♠','Vs computer','Play right now'],['host','♥','Invite a friend','Create an online game'],['join','♣','Join a friend','Enter their code']];
 document.body.innerHTML=`<div class="wrap">
@@ -32,8 +39,10 @@ document.body.innerHTML=`<div class="wrap">
  <div class="how" role="radiogroup" aria-labelledby="howQ">${HOW.map(([k,ic,t,s])=>`<button type="button" class="hc" role="radio" data-how="${k}"><i aria-hidden="true">${ic}</i><span><b>${T(t)}</b><small>${T(s)}</small></span></button>`).join('')}</div>
  <div class="panel opts">
   <div data-for="cpu">
-   ${GM.levels?seg('level','Difficulty',[['easy','Easy'],['normal','Normal'],['hard','Hard']],opts.level):''}
-   ${GM.maxP>2?seg('bots','Opponents',Array.from({length:GM.maxP-1},(_,i)=>[i+1,`${i+1} opponent${i?'s':''}`]),opts.bots):''}
+   ${GM.minP===1?botSeg():''}
+   ${GM.levels?seg('level','Difficulty',LEVELS,opts.level):''}
+   ${extraSegs('cpu')}
+   ${GM.minP===1?'':botSeg()}
    ${sideSeg()}
    <p class="rec" id="record"></p>
   </div>
@@ -41,6 +50,7 @@ document.body.innerHTML=`<div class="wrap">
    <p class="mute">${GM.maxP>2?T('Create a game and send the 4-letter code to up to {n} friends.',{n:GM.maxP-1}):T('Create a game and send the 4-letter code to a friend.')}</p>
    <label>${T('Your name')} <input id="nick" maxlength="16" autocomplete="nickname" placeholder="${T('e.g. Ali')}"></label>
    ${GM.maxP===2?sideSeg():''}
+   ${extraSegs('host')}
   </div>
   <div data-for="join">
    <div class="row"><label>${T('Code')} <input id="codeIn" class="code-in" placeholder="${T('CODE')}" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
@@ -101,8 +111,9 @@ $('rulesLink').onclick=e=>{e.preventDefault();rulesSheet()};
 /* ---------- setup screen ---------- */
 document.querySelectorAll('.seg[data-key]').forEach(el=>el.addEventListener('click',e=>{
   const b=e.target.closest('[data-v]');if(!b)return;const key=el.dataset.key;
-  opts[key]=key==='level'?b.dataset.v:+b.dataset.v;save('opts',opts);
+  opts[key]=/^\d+$/.test(b.dataset.v)?+b.dataset.v:b.dataset.v;save('opts',opts);
   document.querySelectorAll(`.seg[data-key="${key}"] [data-v]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===b.dataset.v));
+  renderSetup();
 }));
 const hows=[...document.querySelectorAll('.hc')];
 function setHow(h,focus){
@@ -132,7 +143,8 @@ function renderSetup(){
   $('goBtn').textContent=joining?T('Connecting…'):T(opts.how==='cpu'?'Start game':opts.how==='host'?'Create game':'Join game');
   $('goBtn').disabled=on&&(!NET||joining);
   $('netWhy').textContent=on&&!NET?T("Online play isn't available in this browser."):'';
-  $('record').textContent=T('Your record: {t}',{t:tally()});
+  $('record').textContent=GM.record?GM.record(opts):T('Your record: {t}',{t:tally()});
+  if(GM.optShow)document.querySelectorAll('.optw').forEach(w=>{const f=w.closest('[data-for]');w.hidden=!GM.optShow(w.dataset.opt,opts,f&&f.dataset.for)});
 }
 
 /* ---------- effects ---------- */
@@ -173,10 +185,13 @@ function view(){
 function after(){
   if(mode==='host'&&room)room.presence({role:'host',nm:nick,g:{gid,s:S,names,peers}}).catch(()=>{});
   render();
-  clearTimeout(botT);
+  if(GM.simultaneous){if(botT)return}else{clearTimeout(botT);botT=null}
   if((mode==='local'||mode==='host')&&S&&!GM.result(S)){
     const bots=GM.actors(S).filter(i=>kinds[i]==='bot');
-    if(bots.length)botT=setTimeout(()=>{const s=bots[0];let m=null;try{m=GM.bot(clone(S),s,opts.level)}catch(e){console.error(e)}if(m!=null)apply(s,m)},GM.botDelay||650);
+    const wait=typeof GM.botDelay==='function'?GM.botDelay(opts.level,bots.length):GM.botDelay||650;
+    if(bots.length)botT=setTimeout(()=>{botT=null;if(!S||GM.result(S))return;
+      const live=GM.actors(S).filter(i=>kinds[i]==='bot');if(!live.length)return;
+      const s=live[botI++%live.length];let m=null;try{m=GM.bot(clone(S),s,opts.level)}catch(e){console.error(e)}if(m!=null)apply(s,m)},wait);
   }
 }
 function apply(seat,m){
@@ -188,9 +203,9 @@ function send(m){
   if(mode==='guest'){if(!room)return;moves.push({n:++mvN,m});moves=moves.slice(-6);room.presence({role:'guest',nm:nick,mv:moves}).catch(()=>{});return}
   apply(me,m);
 }
-function newGame(){gid=Date.now()+'';S=GM.init(kinds.length,{});endClosed=null;recent();after()}
+function newGame(){gid=Date.now()+'';S=GM.init(kinds.length,gameOpts());endClosed=null;recent();after()}
 function startLocal(){
-  const n=GM.maxP>2?Math.min(GM.maxP,1+opts.bots):2;
+  const n=GM.maxP>2?Math.max(GM.minP,Math.min(GM.maxP,1+(+opts.bots||0))):2;
   me=GM.sides&&n===2?(opts.side===2?(Math.random()<.5?0:1):opts.side):0;
   kinds=Array.from({length:n},(_,i)=>i===me?'me':'bot');
   let k=0;names=kinds.map(t=>t==='me'?(nick||T('You')):(n>2?BOTN[k++]:T('Computer')));
@@ -198,13 +213,13 @@ function startLocal(){
   if(Nav.step!=='play')Nav.go('play');
   newGame();
 }
-function teardown(){leaveRoom();clearTimeout(botT);S=null;mode='menu';$('end').classList.remove('show');Nav.closeAll();render()}
+function teardown(){leaveRoom();clearTimeout(botT);botT=null;S=null;mode='menu';$('end').classList.remove('show');Nav.closeAll();render()}
 const tok=(t,V)=>tokN(T(t),V.names,V.me);
 const tally=()=>T('Wins {w} · losses {l}',wins)+(wins.d?T(' · draws {d}',wins):'');
 function render(){
   $('start').hidden=mode!=='menu';
   $('lobby').hidden=!online();
-  bar.set({sub:online()&&roomCode?T('Game code')+' '+roomCode.toUpperCase():mode==='local'&&GM.levels?T({easy:'Easy',normal:'Normal',hard:'Hard'}[opts.level]||''):''});
+  bar.set({sub:online()&&roomCode?T('Game code')+' '+roomCode.toUpperCase():mode==='local'&&GM.levels&&(!GM.optShow||GM.optShow('level',opts,'cpu'))?T((LEVELS.find(([v])=>v===opts.level)||[,''])[1]):''});
   if(mode==='menu')renderSetup();
   renderLobby();
   const V=view();
@@ -213,7 +228,7 @@ function render(){
   const s=V.s;let acts=[],r=null;
   try{acts=GM.actors(s);r=GM.result(s)}catch(e){return}
   const my=!r&&V.me>=0&&acts.includes(V.me);
-  $('stMain').textContent=r?(r.draw?T('Draw.'):V.me>=0&&r.winners.includes(V.me)?T('You won!'):V.me>=0?T('You lost.'):T('{n} won.',{n:V.names[r.winners[0]]})):tok(GM.status(s,V.me,V.names,acts),V);
+  $('stMain').textContent=r?(r.title||(r.draw?T('Draw.'):V.me>=0&&r.winners.includes(V.me)?T('You won!'):V.me>=0?T('You lost.'):T('{n} won.',{n:V.names[r.winners[0]]}))):tok(GM.status(s,V.me,V.names,acts),V);
   $('stMain').className=my?'turn':'';
   $('stSub').textContent=tok(s.msg,V);
   try{GM.render({el:$('board'),ctl:$('controls'),s,me:V.me,names:V.names,acts,my,over:!!r,send,ask,esc,gid:V.gid})}catch(e){console.error(e)}
@@ -221,7 +236,7 @@ function render(){
     if(fxSeen!==V.gid){fxSeen=V.gid;if(V.me>=0&&r.winners.includes(V.me))confetti()}
     if(tallied!==V.gid&&V.me>=0){tallied=V.gid;if(r.draw)wins.d++;else if(r.winners.includes(V.me))wins.w++;else wins.l++;save('wins',wins)}
     if(endClosed!==V.gid){
-      $('endT').textContent=r.draw?T('Draw'):V.me>=0&&r.winners.includes(V.me)?T('You win!'):V.me>=0?T('You lose'):T('{n} wins',{n:V.names[r.winners[0]]});
+      $('endT').textContent=r.title||(r.draw?T('Draw'):V.me>=0&&r.winners.includes(V.me)?T('You win!'):V.me>=0?T('You lose'):T('{n} wins',{n:V.names[r.winners[0]]}));
       $('endP').textContent=tok(r.text||'',V)+(mode==='guest'?T(' Waiting for the host to start the next round.'):'');
       $('againBtn').hidden=mode==='guest';
       $('setBtn').textContent=online()?T('Leave room'):T('Change settings');
@@ -259,7 +274,7 @@ function renderLobby(){
   $('lobFull').hidden=!!started;$('lobMini').hidden=!started;
   $('lobby').classList.toggle('collapsed',!!started);
   $('startBtn').hidden=mode!=='host'||!!playing;
-  $('startBtn').disabled=guests<GM.minP-1;
+  $('startBtn').disabled=guests<minGuests;
   $('shareBtn').hidden=!navigator.share;
   $('lobbyNote').textContent=mode==='host'
     ?(playing?T('Game in progress.'):guests?(guests>GM.maxP-1?(GM.maxP>2?T('Only {n} friends can play; the first to join get the seats.',{n:GM.maxP-1}):T('Only 1 friend can play; the first to join gets the seat.')):T('Ready when you are.')):T('Send this code to your friend. Waiting for them to join…'))
@@ -290,7 +305,7 @@ async function enterRoom(code,role){
 function leaveRoom(){if(window.Chat)Chat.detach();if(room)room.leave().catch(()=>{});room=null;HG=null;peersNow=[];roomCode=''}
 function hostStart(){
   const guests=peersNow.filter(p=>!p.sameTab&&p.presence&&p.presence.role==='guest').slice(0,GM.maxP-1);
-  if(guests.length<GM.minP-1)return;
+  if(guests.length<minGuests)return;
   const seats=[{k:'me',p:myPeer,n:nick||T('Host')},...guests.map(p=>({k:'remote',p:p.peer,n:clean(p.presence.nm)||T('Friend')}))];
   if(GM.sides&&seats.length===2&&(opts.side===1||(opts.side===2&&Math.random()<.5)))seats.reverse();
   kinds=seats.map(x=>x.k);peers=seats.map(x=>x.p||'');names=seats.map(x=>x.n);me=kinds.indexOf('me');
