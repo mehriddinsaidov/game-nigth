@@ -261,6 +261,26 @@ const RU={
 'If you are still moving once the light is red, you are caught and go back to the start.':'Если вы ещё бежите, когда горит красный, вас ловят и возвращают на старт.',
 'Reach the finish before the time runs out. Harder levels give less warning and less time.':'Доберитесь до финиша, пока не вышло время. На сложных уровнях меньше предупреждения и меньше времени.',
 'Race: everyone gets the same lights. The first across the finish line wins.':'Гонка: у всех одинаковые сигналы. Побеждает тот, кто первым пересечёт финиш.',
+// air hockey
+'Air Hockey':'Аэрохоккей','Slide your mallet, bounce the puck off the rails and score in your rival’s goal.':'Двигайте биту, отбивайте шайбу от бортов и забивайте в ворота соперника.',
+'First to':'До','Goal!':'Гол!','Goal for {n}':'Гол: {n}','Final score {a}–{b}.':'Итоговый счёт {a}–{b}.','Air hockey table':'Стол для аэрохоккея',
+'First to {g}. Defend your goal at the bottom.':'Игра до {g}. Защищайте свои ворота внизу.','Drag your mallet. Arrow keys or WASD work too.':'Двигайте биту пальцем или мышью. Можно стрелками или WASD.',
+'Drag your mallet with a finger or the mouse. The arrow keys or WASD work too.':'Двигайте биту пальцем или мышью. Можно также стрелками или клавишами WASD.',
+'Hit the puck into your rival’s goal at the far end. You can’t cross the centre line.':'Забейте шайбу в ворота соперника на другом конце. Заходить за центральную линию нельзя.',
+'After a goal, the puck goes to the player who let it in.':'После гола шайба достаётся тому, кто пропустил.',
+'The first to the target score wins.':'Побеждает тот, кто первым наберёт нужный счёт.',
+// pool
+'Pool':'Бильярд','Eight-ball for two: pot your group, then sink the 8. Against the computer or a friend.':'«Восьмёрка» на двоих: забейте свою группу, затем восьмой шар. С компьютером или с другом.',
+'Pool table':'Бильярдный стол','Power':'Сила','Shoot':'Удар','Shot in progress…':'Удар…','Last shot…':'Последний удар…',
+'Place the cue ball behind the line, aim, then shoot.':'Поставьте биток за линию, прицельтесь и бейте.','Ball in hand: drag the cue ball anywhere, aim, then shoot.':'Шар с руки: перетащите биток куда угодно, прицельтесь и бейте.',
+'Drag on the table to aim, set the power, then shoot.':'Ведите по столу, чтобы прицелиться, выберите силу и бейте.',
+'Your break.':'Ваш разбой.','Your shot: the table is open.':'Ваш удар: стол открыт.','Your shot: pot the 8.':'Ваш удар: забейте восьмой.','Your shot: solids.':'Ваш удар: сплошные.','Your shot: stripes.':'Ваш удар: полосатые.',
+'solids':'сплошные','stripes':'полосатые',
+'Eight-ball for two. Drag on the table to aim, set the power, and tap Shoot (or press Space).':'«Восьмёрка» на двоих. Ведите по столу, чтобы прицелиться, выберите силу и нажмите «Удар» (или пробел).',
+'The first player to pot a ball after the break takes that group: solids (1–7) or stripes (9–15).':'Кто первым после разбоя забьёт шар, получает его группу: сплошные (1–7) или полосатые (9–15).',
+'Pot one of your balls to shoot again. Clear your group, then pot the 8 to win.':'Забили свой шар — бьёте снова. Забейте всю свою группу, затем восьмой шар, чтобы победить.',
+'Fouls: the cue ball goes in, nothing is hit, or the first ball hit is not yours. After a foul the other player gets the cue ball in hand and can place it anywhere.':'Фолы: биток упал в лузу, ни один шар не задет или первым задет чужой шар. После фола соперник получает шар с руки и ставит биток куда угодно.',
+'Potting the 8 before your group is clear, or together with a foul, loses the game. The 8 potted on the break goes back on the spot.':'Восьмой, забитый раньше своей группы или вместе с фолом, — поражение. Восьмой, забитый на разбое, возвращается на точку.',
 // chat
 'Chat':'Чат','Close chat':'Закрыть чат','Message':'Сообщение','Send':'Отправить','Quick replies':'Быстрые ответы',
 'Chat ({n} new)':'Чат (новых: {n})','No messages yet. Say hi!':'Сообщений пока нет. Поздоровайтесь!',
@@ -274,6 +294,17 @@ const LUDO={Red:'красные',Green:'зелёные',Yellow:'жёлтые',Bl
 /* Patterns for messages built from parts. Order matters: longer forms come first. */
 const PAT=[
  [/^@(\d) found a pair and goes again\.$/,(_,p)=>`@${p} ${V(p,'находит','находите')} пару и ${V(p,'ходит','ходите')} ещё раз.`],
+ // pool
+ [/^Foul by @(\d): the cue ball went in\.$/,(_,p)=>`Фол: у @${p} биток упал в лузу.`],
+ [/^Foul by @(\d): no ball was hit\.$/,(_,p)=>`Фол: @${p} не ${V(p,'задел','задели')} ни одного шара.`],
+ [/^Foul by @(\d): wrong ball hit first\.$/,(_,p)=>`Фол: @${p} первым ${V(p,'задел','задели')} чужой шар.`],
+ [/^@(\d) takes solids\.$/,(_,p)=>`@${p} ${V(p,'играет','играете')} сплошными.`],
+ [/^@(\d) takes stripes\.$/,(_,p)=>`@${p} ${V(p,'играет','играете')} полосатыми.`],
+ [/^@(\d) potted a ball and goes again\.$/,(_,p)=>`@${p} ${V(p,'забивает','забиваете')} шар и ${V(p,'бьёт','бьёте')} снова.`],
+ [/^@(\d) potted (\d+) balls and goes again\.$/,(_,p,k)=>`@${p} ${V(p,'забивает','забиваете')} ${k} ${pl(k,'шар','шара','шаров')} и ${V(p,'бьёт','бьёте')} снова.`],
+ [/^@(\d) potted the 8\. Game over!$/,(_,p)=>`@${p} ${V(p,'забивает','забиваете')} восьмой. Игра окончена!`],
+ [/^@(\d) potted the 8 with the cue ball\. Game over\.$/,(_,p)=>`@${p} ${V(p,'забивает','забиваете')} восьмой вместе с битком. Игра окончена.`],
+ [/^@(\d) potted the 8 too early\. Game over\.$/,(_,p)=>`@${p} ${V(p,'забивает','забиваете')} восьмой слишком рано. Игра окончена.`],
  // dots and boxes
  [/^Round over\. Waiting for @0 to start the next round\.$/,'Раунд окончен. Ждём, пока @0 начнёт следующий.'],
  [/^@(\d) closed a box and goes again\.$/,(_,p)=>`@${p} ${V(p,'закрывает','закрываете')} клетку и ${V(p,'ходит','ходите')} ещё раз.`],

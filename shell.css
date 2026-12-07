@@ -132,7 +132,7 @@ h3{font-size:21px;color:var(--paper-ink)}
 #board .ttt button.win{background:rgba(232,179,58,.3)}
 #board .ttt .x{stroke:#e04050}#board .ttt .o{stroke:#2f6fdb}
 #board .c4{border-radius:22px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
-#board .c4 button{background:#0b3125}
+#board .c4 button:not(.R):not(.Y){background:#0b3125}
 #board .cb{border:8px solid #0a2c21;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.45)}
 #board .cb button{background:#ebecd0}
 #board .cb button.d{background:#739552}
@@ -140,7 +140,7 @@ h3{font-size:21px;color:var(--paper-ink)}
 #board .cb .crd{color:#2c3a28;font-family:var(--fb);font-weight:700}
 #board .ck{border-color:#0a2c21;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.45)}
 #board .ld{border-radius:20px;box-shadow:0 0 0 6px #fff,0 18px 40px rgba(0,0,0,.45)}
-#board .bsg button{background:#1d4e7e}
+#board .bsg button:not(.sh):not(.x):not(.X){background:#1d4e7e}
 #board .bs h3{color:#fff;font-size:19px}
 #board .bsg span{color:var(--mute)}
 #board .dk .op{background:var(--glass);border:1px solid var(--line);border-radius:16px}

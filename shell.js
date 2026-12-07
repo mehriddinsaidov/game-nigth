@@ -182,13 +182,20 @@ function view(){
   if(!S||mode==='menu')return null;
   return{s:S,names:names.map((n,i)=>i===me?T('You'):n),me,gid};
 }
+/* real-time games set GM.netRate (ms) so the host shares the game at most that often, plus once after the last change */
+let pubAt=0,pubT=null;
+function share(){if(mode==='host'&&room){pubAt=Date.now();room.presence({role:'host',nm:nick,g:{gid,s:S,names,peers}}).catch(()=>{})}}
 function after(){
-  if(mode==='host'&&room)room.presence({role:'host',nm:nick,g:{gid,s:S,names,peers}}).catch(()=>{});
+  if(mode==='host'&&room){
+    const wait=GM.netRate?GM.netRate-(Date.now()-pubAt):0;
+    if(wait<=0||(S&&GM.result(S))){clearTimeout(pubT);pubT=null;share()}
+    else if(!pubT)pubT=setTimeout(()=>{pubT=null;share()},wait);
+  }
   render();
   if(GM.simultaneous){if(botT)return}else{clearTimeout(botT);botT=null}
   if((mode==='local'||mode==='host')&&S&&!GM.result(S)){
     const bots=GM.actors(S).filter(i=>kinds[i]==='bot');
-    const wait=typeof GM.botDelay==='function'?GM.botDelay(opts.level,bots.length):GM.botDelay||650;
+    const wait=typeof GM.botDelay==='function'?GM.botDelay(opts.level,bots.length,S):GM.botDelay||650;
     if(bots.length)botT=setTimeout(()=>{botT=null;if(!S||GM.result(S))return;
       const live=GM.actors(S).filter(i=>kinds[i]==='bot');if(!live.length)return;
       const s=live[botI++%live.length];let m=null;try{m=GM.bot(clone(S),s,opts.level)}catch(e){console.error(e)}if(m!=null)apply(s,m)},wait);
